@@ -1,0 +1,18 @@
+{
+  "name": "教室無雙：老師不忍了！",
+  "short_name": "老師不忍了",
+  "description": "小學教師終極紓壓網頁遊戲：丟粉筆、罰站、以牙還牙、狂搧恐龍家長耳光！",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E4D3B",
+  "theme_color": "#1E4D3B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

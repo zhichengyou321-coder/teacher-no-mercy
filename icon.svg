@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#1E4D3B" stroke="#1A1A2E" stroke-width="24"/>
+  <!-- Comic starburst -->
+  <polygon points="256,38 296,128 394,96 364,192 464,232 376,288 424,382 320,368 282,464 226,374 128,412 152,312 54,274 138,214 96,120 198,144" fill="#FFD93D" stroke="#1A1A2E" stroke-width="16" stroke-linejoin="round"/>
+  <!-- Comic Slap Hand -->
+  <g transform="translate(256 266) rotate(-14)">
+    <path d="M-76,40 C-98,10 -94,-42 -66,-56 C-52,-62 -38,-46 -34,-24 L-34,-118 C-34,-138 -8,-142 -4,-120 L2,-46 L8,-134 C10,-154 38,-154 38,-132 L36,-46 L48,-122 C52,-142 78,-138 76,-116 L66,-36 L86,-90 C94,-108 118,-98 110,-78 L82,20 C76,66 44,108 -10,108 C-56,108 -68,70 -76,40 Z" fill="#FF4D4D" stroke="#1A1A2E" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M-24,42 Q6,26 36,44" fill="none" stroke="#1A1A2E" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <!-- Flying Chalk -->
+  <g transform="translate(132 132) rotate(-32)">
+    <rect x="-48" y="-14" width="96" height="28" rx="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="10"/>
+    <line x1="-20" y1="-14" x2="-20" y2="14" stroke="#FF6B6B" stroke-width="8"/>
+  </g>
+</svg>

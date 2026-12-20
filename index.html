@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E4D3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="老師不忍了" />
+  <title>教室無雙：老師不忍了！</title>
+  <meta name="description" content="現實不能做的，這裡通通加倍奉還！丟粉筆、垃圾桶旁半蹲、比屁孩更嗆教做人、狂搧恐龍家長耳光！免下載手機點開即玩！" />
+  <!-- Open Graph / LINE 連結預覽卡片 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="教室無雙：老師不忍了！" />
+  <meta property="og:url" content="https://zhichengyou321-coder.github.io/teacher-no-mercy/" />
+  <meta property="og:title" content="教室無雙：老師不忍了！🔥 教師終極紓壓遊戲" />
+  <meta property="og:description" content="現實不能做的，這裡通通加倍奉還！丟粉筆、垃圾桶旁罰站、嗆爆屁孩、狂搧恐龍家長耳光！點開手機就能玩！" />
+  <meta property="og:image" content="https://zhichengyou321-coder.github.io/teacher-no-mercy/og-cover.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="教室無雙：老師不忍了！🔥 教師終極紓壓遊戲" />
+  <meta name="twitter:description" content="丟粉筆、垃圾桶旁罰站、比屁孩更嗆教做人、狂搧恐龍家長耳光！點開手機即玩！" />
+  <meta name="twitter:image" content="https://zhichengyou321-coder.github.io/teacher-no-mercy/og-cover.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Noto+Sans+TC:wght@500;700;900&family=Potta+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- 9:16 Mobile Comic Game Frame -->
+    <div id="game-container">
+      <!-- Global Speedlines & Flash FX Layer -->
+      <div id="fx-speedlines" class="fx-layer hidden"></div>
+      <div id="fx-flash" class="fx-layer"></div>
+      <div id="comic-reaction-layer" class="fx-layer"></div>
+      <div id="fx-popup-layer" class="fx-layer"></div>
+
+      <!-- ==================== TITLE SCREEN ==================== -->
+      <section id="screen-title" class="screen active">
+        <div class="blackboard-bg">
+          <div class="chalk-doodles" aria-hidden="true">
+            <span>值日生：全班</span>
+            <span>今日目標：絕不內耗</span>
+          </div>
+          <div class="title-hero">
+            <div class="title-badge">🔥 教師專屬終極紓壓模擬器</div>
+            <h1 class="comic-title">
+              <span class="title-top">教室無雙</span>
+              <span class="title-main">老師不忍了！</span>
+            </h1>
+            <p class="title-sub">現實不能做的，這裡通通加倍奉還</p>
+
+            <div class="title-illustration" id="title-hero-art">
+              <!-- Injected by characters.js -->
+            </div>
+
+            <div class="title-features">
+              <span class="feat-pill">🎯 丟粉筆</span>
+              <span class="feat-pill">🗑️ 垃圾桶罰站</span>
+              <span class="feat-pill">🔥 嗆爆教做人</span>
+              <span class="feat-pill">👋 狂搧耳光</span>
+            </div>
+
+            <button id="btn-start-game" class="comic-btn btn-huge btn-yellow" type="button">
+              <span>⚡ 上課鐘響！開始教訓！</span>
+            </button>
+            <button id="btn-share-title" class="comic-btn btn-share-sub" type="button">
+              <span>📤 傳 LINE 給受苦同事一起紓壓</span>
+            </button>
+            <p class="title-hint">純紓壓無失敗懲罰・開啟聲音爽度加倍 🔊</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MAIN CLASSROOM SCREEN ==================== -->
+      <section id="screen-classroom" class="screen">
+        <!-- Top HUD -->
+        <header class="hud-bar">
+          <div class="hud-boss-meter">
+            <div class="meter-header">
+              <span>🦖 恐龍家長逼近</span>
+              <span id="hud-boss-count">0 / 5</span>
+            </div>
+            <div class="meter-track">
+              <div id="hud-boss-fill" class="meter-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-summon-boss" class="icon-btn btn-boss-quick" title="立刻召喚恐龍家長算帳" type="button">🦖</button>
+            <button id="btn-open-codex" class="icon-btn" title="奇葩圖鑑" type="button">📖</button>
+            <button id="btn-share-hud" class="icon-btn btn-share-icon" title="傳 LINE 分享給同事" type="button">📤</button>
+            <button id="btn-toggle-sound" class="icon-btn" title="開關音效" type="button">🔊</button>
+          </div>
+        </header>
+
+        <!-- Classroom Stage -->
+        <main class="classroom-stage" id="classroom-stage">
+          <!-- Chalkboard top decoration -->
+          <div class="stage-blackboard">
+            <div class="board-tray"></div>
+            <div class="board-tag" id="stage-status-tag">第 1 節・國語課</div>
+            <div class="mood-pill">🔥 絕不內耗模式</div>
+          </div>
+
+          <!-- Student Speech Bubble -->
+          <div class="speech-wrap">
+            <div id="student-bubble" class="comic-bubble bubble-rude">
+              <div class="bubble-meta">
+                <span id="student-name-tag" class="char-name-pill">五年三班・白目王</span>
+                <span id="student-type-badge" class="type-pill pill-rude">⚠️ 欠教訓</span>
+              </div>
+              <p id="student-quote" class="bubble-text">老師你吵屁喔？你怎麼不滾回去！</p>
+            </div>
+          </div>
+
+          <!-- Character Display Area -->
+          <div class="character-arena" id="character-arena">
+            <div id="student-avatar" class="character-sprite"></div>
+            <!-- Projectile / Hit Overlay -->
+            <div id="projectile-layer" class="projectile-layer"></div>
+            <!-- Wooden School Desk Foreground -->
+            <div class="school-desk">
+              <div class="desk-top"></div>
+              <div class="desk-items" id="desk-items"></div>
+            </div>
+          </div>
+
+          <!-- Apology Corner Inset (shown after punishing a brat) -->
+          <div id="student-apology-corner" class="apology-corner corner-br hidden">
+            <div class="apology-bubble">
+              <span class="apology-badge">🙇 事後客氣道歉</span>
+              <p id="student-apology-text"></p>
+            </div>
+            <div id="student-apology-art" class="apology-art"></div>
+          </div>
+
+          <!-- Teacher Counter Banner (appears during action animation) -->
+          <div id="teacher-banner" class="teacher-banner hidden">
+            <div id="teacher-tag" class="teacher-tag">👩‍🏫 老師反擊！</div>
+            <p id="teacher-reply-text"></p>
+          </div>
+        </main>
+
+        <!-- Action Control Deck -->
+        <footer class="action-deck" id="action-deck">
+          <!-- Mode A: Punish Brat Students -->
+          <div id="deck-punish" class="deck-grid">
+            <button class="action-card card-chalk" data-action="chalk" type="button">
+              <span class="action-icon">🎯</span>
+              <span class="action-title">丟粉筆</span>
+              <span class="action-desc">160km 直球爆頭</span>
+            </button>
+            <button class="action-card card-trash" data-action="trashsquat" type="button">
+              <span class="action-icon">🗑️</span>
+              <span class="action-title">垃圾桶旁半蹲罰站</span>
+              <span class="action-desc">聞垃圾乖乖反省</span>
+            </button>
+            <button class="action-card card-roast" data-action="roastback" type="button">
+              <span class="action-icon">🔥</span>
+              <span class="action-title">比他更嗆教做人</span>
+              <span class="action-desc">火力加倍嗆到閉嘴</span>
+            </button>
+            <button class="action-card card-slap" data-action="slapstudent" type="button">
+              <span class="action-icon">👋</span>
+              <span class="action-title">直接搧學生耳光</span>
+              <span class="action-desc">物理清醒啪一聲</span>
+            </button>
+          </div>
+
+          <!-- Mode B: Reward Angel Students -->
+          <div id="deck-reward" class="deck-grid deck-reward-grid hidden">
+            <button class="action-card card-gold" data-action="goldcard" type="button">
+              <span class="action-icon">⭐</span>
+              <span class="action-title">黃金榮譽卡</span>
+              <span class="action-desc">尊爵聖光加冕</span>
+            </button>
+            <button class="action-card card-pass" data-action="homeworkpass" type="button">
+              <span class="action-icon">🎟️</span>
+              <span class="action-title">免寫作業券</span>
+              <span class="action-desc">全班羨慕特權</span>
+            </button>
+            <button class="action-card card-snack" data-action="snack" type="button">
+              <span class="action-icon">🍬</span>
+              <span class="action-title">秘密點心＋誇誇</span>
+              <span class="action-desc">治癒老師身心靈</span>
+            </button>
+            <button class="action-card card-pat" data-action="headpat" type="button">
+              <span class="action-icon">💖</span>
+              <span class="action-title">天使認證光環</span>
+              <span class="action-desc">你就是全班希望</span>
+            </button>
+          </div>
+
+          <!-- Next Button Overlay (shown briefly or tap to speed up) -->
+          <div id="deck-next-bar" class="deck-next-bar hidden">
+            <button id="btn-next-student" class="comic-btn btn-yellow btn-full" type="button">
+              👉 爽啦！下一位同學進來！
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================== BOSS INTRO OVERLAY ==================== -->
+      <div id="overlay-boss-intro" class="modal-overlay hidden">
+        <div class="boss-warning-card">
+          <div class="warning-stripe">⚠️ WARNING・恐龍家長闖入教室 ⚠️</div>
+          <h2 id="boss-intro-name" class="boss-intro-title">「我兒子最乖」美鳳阿姨</h2>
+          <p id="boss-intro-sub" class="boss-intro-sub">踩著高跟鞋踹開教室門，口水已經準備好噴射！</p>
+          <div id="boss-intro-art" class="boss-intro-art"></div>
+          <button id="btn-enter-boss" class="comic-btn btn-red btn-huge" type="button">
+            🔥 老師不忍了！正面迎戰！
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== BOSS BATTLE SCREEN ==================== -->
+      <section id="screen-boss" class="screen">
+        <!-- Boss Top HUD -->
+        <header class="boss-hud">
+          <div class="boss-hp-wrap">
+            <div class="bar-label">
+              <span id="boss-name-label">🦖 恐龍媽・厚臉皮裝甲</span>
+              <span id="boss-hp-text">100%</span>
+            </div>
+            <div class="hp-track">
+              <div id="boss-hp-fill" class="hp-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="teacher-rage-wrap">
+            <div class="bar-label">
+              <span>🔥 老師巴掌蓄力值</span>
+              <span id="teacher-rage-text">0%</span>
+            </div>
+            <div class="rage-track">
+              <div id="teacher-rage-fill" class="rage-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Boss Stage -->
+        <main class="boss-stage" id="boss-stage">
+          <!-- Phase 1: Verbal Roast -->
+          <div id="boss-speech-wrap" class="boss-speech-wrap">
+            <div class="comic-bubble bubble-boss">
+              <div class="bubble-meta">
+                <span class="type-pill pill-boss">📢 理虧大聲咆哮</span>
+              </div>
+              <p id="boss-quote" class="bubble-text"></p>
+            </div>
+          </div>
+
+          <!-- Boss Avatar + Interactive Slap Zone -->
+          <div class="boss-arena" id="boss-arena">
+            <div id="boss-avatar" class="boss-sprite"></div>
+            <div id="slap-marks-layer" class="slap-marks-layer"></div>
+            <canvas id="slap-trail-canvas" class="slap-trail-canvas"></canvas>
+
+            <!-- Slap Phase Floating HUD -->
+            <div id="slap-hud" class="slap-hud hidden">
+              <div class="slap-banner-top">👋 瘋狂左右滑動螢幕賞耳光！</div>
+              <div class="slap-stats-row">
+                <div class="slap-counter-box">
+                  <span id="slap-count-num">0</span>
+                  <small>連環巴掌</small>
+                </div>
+                <div class="slap-timer-box">
+                  <span id="slap-timer-num">4.5</span>
+                  <small>秒</small>
+                </div>
+              </div>
+              <div class="swipe-guide-arrow" id="swipe-guide-arrow">
+                <span>👈 左右狂滑（或狂點）！ 👉</span>
+              </div>
+            </div>
+            <!-- Boss Victory Apology Corners (disciplined student + parent politely apologizing) -->
+            <div id="boss-victory-apologies" class="victory-apologies hidden">
+              <div id="victory-student-corner" class="apology-corner corner-bl hidden">
+                <div class="apology-bubble">
+                  <span class="apology-badge">🙇 屁孩乖乖反省</span>
+                  <p id="victory-student-apology-text"></p>
+                </div>
+                <div id="victory-student-apology-art" class="apology-art"></div>
+              </div>
+              <div id="victory-parent-corner" class="apology-corner corner-br">
+                <div class="apology-bubble">
+                  <span class="apology-badge">🙇 家長客氣賠罪</span>
+                  <p id="victory-parent-apology-text"></p>
+                </div>
+                <div id="victory-parent-apology-art" class="apology-art"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Roast Cut-in Banner -->
+          <div id="boss-roast-banner" class="roast-cutin hidden">
+            <div id="roast-crit-tag" class="roast-crit-tag">💥 邏輯暴擊！</div>
+            <p id="roast-cutin-text"></p>
+          </div>
+        </main>
+
+        <!-- Boss Bottom Panel -->
+        <footer class="boss-deck" id="boss-deck">
+          <!-- Phase 1: Roast Options -->
+          <div id="boss-roast-options" class="roast-options"></div>
+
+          <!-- Phase 1 -> Phase 2 Trigger Button -->
+          <div id="boss-slap-trigger" class="slap-trigger-box hidden">
+            <div class="slap-ready-text">⚡ 厚臉皮已被嗆碎！怒氣 100% MAX！</div>
+            <button id="btn-start-slap" class="comic-btn btn-red btn-huge pulse-btn" type="button">
+              👋 物理超渡：開搧耳光！！
+            </button>
+          </div>
+
+          <!-- Phase 3: Victory Summary -->
+          <div id="boss-victory-box" class="victory-box hidden">
+            <div class="victory-stamp">🏆 恐龍家長已轟出校門！</div>
+            <p id="boss-victory-text" class="victory-desc"></p>
+            <button id="btn-back-classroom" class="comic-btn btn-yellow btn-full" type="button">
+              😎 拍拍灰塵，回教室繼續上課！
+            </button>
+            <button id="btn-share-victory" class="comic-btn btn-line btn-full" type="button">
+              💚 太爽了！傳 LINE 給同事一起搧！
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- ==================== SHARE MODAL (一鍵分享給同事) ==================== -->
+      <div id="modal-share" class="modal-overlay hidden">
+        <div class="share-card">
+          <div class="codex-header">
+            <h3>📤 分享給受苦同事紓壓</h3>
+            <button id="btn-close-share" class="icon-btn" type="button">✖</button>
+          </div>
+          <p class="share-desc">好東西不能自己藏私！把連結丟進教師群組，拯救還在內耗的同事吧 🔥</p>
+          <div id="share-local-tip" class="share-local-tip hidden">
+            💡 目前是本機試玩網址，部署上 GitHub Pages 後這裡會自動變成公開網址喔！
+          </div>
+          <div class="share-actions">
+            <button id="btn-share-line" class="comic-btn btn-line btn-full" type="button">
+              💚 直接用 LINE 傳給同事／群組
+            </button>
+            <button id="btn-share-native" class="comic-btn btn-yellow btn-full hidden" type="button">
+              📱 呼叫手機系統分享
+            </button>
+            <button id="btn-share-copy" class="comic-btn btn-paper btn-full" type="button">
+              📋 複製網址＋爆笑推坑文案
+            </button>
+          </div>
+          <div id="share-toast" class="share-toast hidden">✅ 已複製！快去貼進 LINE 群組！</div>
+        </div>
+      </div>
+
+      <!-- ==================== CODEX MODAL (奇葩圖鑑) ==================== -->
+      <div id="modal-codex" class="modal-overlay hidden">
+        <div class="codex-card">
+          <div class="codex-header">
+            <h3>📖 教室奇葩紓壓紀錄</h3>
+            <button id="btn-close-codex" class="icon-btn" type="button">✖</button>
+          </div>
+          <div class="codex-stats-grid">
+            <div class="c-stat">
+              <strong id="stat-brats">0</strong>
+              <span>教訓屁孩</span>
+            </div>
+            <div class="c-stat">
+              <strong id="stat-angels">0</strong>
+              <span>獎勵乖寶</span>
+            </div>
+            <div class="c-stat">
+              <strong id="stat-slaps">0</strong>
+              <span>總巴掌數</span>
+            </div>
+            <div class="c-stat">
+              <strong id="stat-bosses">0</strong>
+              <span>轟飛家長</span>
+            </div>
+          </div>
+          <div class="codex-list-title">已收錄的荒謬現場</div>
+          <div id="codex-list" class="codex-list"></div>
+          <div id="codex-apology-footer" class="codex-apology-footer hidden">
+            <div id="codex-apology-chars" class="codex-apology-chars"></div>
+            <div class="codex-apology-note">
+              <span class="apology-badge">🙇 角落集體反省區</span>
+              <p id="codex-apology-line">「老師對不起！我們以後一定乖乖配合管教…」</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Classic Scripts (Works seamlessly on both file:// and HTTP/GitHub Pages) -->
+  <script src="./js/audio.js"></script>
+  <script src="./js/characters.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/game.js"></script>
+</body>
+</html>
