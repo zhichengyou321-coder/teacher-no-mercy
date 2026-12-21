@@ -251,42 +251,77 @@
     ctx.fillText('🏪 合作社', w * 0.70, h - 23);
   }
 
-  // ==================== 1. 國語課：Angry Birds 手動拖曳彈射椅子 ====================
+  // ==================== 1. 國語課：8 張桌椅教室畫面・老師站身後彈射椅子撞黑板！ ====================
   function startChairLaunchGame(ev, onComplete) {
     closeMinigame();
     const ui = getEls();
     ui.badge.textContent = '🪑 國語課互動';
-    ui.title.textContent = '拖曳彈射椅子出教室！';
+    ui.title.textContent = '拉弓彈射椅子撞黑板！';
     ui.stat.textContent = '拉弓蓄力 0%';
-    ui.instruction.textContent = '👉 按住椅子往左後方拖曳拉弓，放手把屁孩連椅彈出窗外！';
+    ui.instruction.textContent = '👇 老師站屁孩背後！按住椅子往下往後拉弓，放手直接彈射撞向黑板！';
     ui.actionBtn.classList.add('hidden');
     ui.overlay.classList.remove('hidden');
 
     const { ctx, w, h } = setupCanvas(ui.canvas, ui.wrap);
-    const anchorX = w * 0.26;
-    const anchorY = h * 0.62;
-    const groundY = h * 0.84;
-    const wallX = w * 0.56;
-    const winTop = h * 0.20;
-    const winBot = h * 0.58;
-    const maxPull = Math.min(95, w * 0.24);
 
-    let phase = 'aim';
+    // Classroom Layout: Top Blackboard + 8 Desks & Chairs (2 rows x 4 cols)
+    const boardY = 14;
+    const boardH = 66;
+    const boardLeft = 18;
+    const boardW = w - 36;
+
+    const cols = 4;
+    const colGap = (w - 44) / cols;
+    const desks = [];
+    const naughtyIdx = 6; // Back row, 3rd desk (index 6 of 0..7)
+    const rowYs = [h * 0.36, h * 0.62];
+
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        desks.push({
+          idx,
+          x: 22 + colGap * (c + 0.5),
+          y: rowYs[r],
+          isNaughty: idx === naughtyIdx,
+          shirt: ['#4CC9F0', '#FFD166', '#95D5B2', '#FFAFCC', '#BDB2FF', '#A0C4FF', '#FF6B6B', '#FDE4CF'][idx],
+          ducked: false
+        });
+      }
+    }
+
+    const naughtyDesk = desks[naughtyIdx];
+    const anchorX = naughtyDesk.x;
+    const anchorY = naughtyDesk.y + 24;
+    const teacherX = anchorX;
+    const teacherY = Math.min(h - 32, anchorY + 54);
+    const maxPull = Math.min(92, h * 0.21);
+
+    let phase = 'aim'; // 'aim' | 'flying' | 'smashed'
     let dragging = false;
     let chairX = anchorX;
     let chairY = anchorY;
     let vx = 0;
     let vy = 0;
     let angle = 0;
-    let windowBroken = false;
-    let bounceCount = 0;
+    let boardCracked = false;
+    let crackX = w * 0.5;
+    let crackY = boardY + boardH * 0.55;
     let rafId = null;
     const particles = [];
     const popups = [];
 
     function spawnParticles(x, y, color, count) {
       for (let i = 0; i < count; i++) {
-        particles.push({ x, y, vx: (Math.random() - 0.3) * 9, vy: (Math.random() - 0.7) * 9, size: 4 + Math.random() * 6, color, life: 1 });
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 11,
+          vy: (Math.random() - 0.2) * 9,
+          size: 4 + Math.random() * 6,
+          color,
+          life: 1
+        });
       }
     }
 
@@ -296,15 +331,16 @@
       dragging = false;
       let dx = anchorX - chairX;
       let dy = anchorY - chairY;
-      if (Math.hypot(dx, dy) < 24 || dx < 16) {
-        dx = maxPull * 0.82;
-        dy = -maxPull * 0.48;
+      // Guarantee brisk upward launch straight into the classroom blackboard!
+      if (Math.hypot(dx, dy) < 22 || dy > -14) {
+        dx = (w * 0.5 - anchorX) * 0.22;
+        dy = -maxPull * 0.88;
       }
-      vx = Math.max(8.8, dx * 0.2);
-      vy = Math.min(-6.8, dy * 0.2 - 2.6);
-      ui.stat.textContent = '🚀 發射飛出中！';
+      vx = Math.max(-5.5, Math.min(5.5, dx * 0.14));
+      vy = Math.min(-11.5, dy * 0.22 - 4.0);
+      ui.stat.textContent = '🚀 直衝黑板！！';
       Game.audio.playSlingshotRelease();
-      popups.push({ text: '咻——！！', x: anchorX + 24, y: anchorY - 40, color: '#FFD93D', life: 1 });
+      popups.push({ text: '咻——衝向黑板！！', x: anchorX, y: anchorY - 30, color: '#FFD93D', life: 1 });
     }
 
     const getPos = (e) => {
@@ -325,8 +361,9 @@
       let dy = p.y - anchorY;
       const dist = Math.hypot(dx, dy);
       if (dist > maxPull) { dx = (dx / dist) * maxPull; dy = (dy / dist) * maxPull; }
-      chairX = Math.min(anchorX + 10, anchorX + dx);
-      chairY = Math.max(anchorY - 34, Math.min(groundY - 22, anchorY + dy));
+      // Pull downward/backward like a slingshot behind the naughty kid!
+      chairX = Math.max(30, Math.min(w - 30, anchorX + dx));
+      chairY = Math.max(anchorY - 6, Math.min(h - 24, anchorY + Math.max(12, dy)));
       const power = Math.min(100, Math.round((Math.hypot(anchorX - chairX, anchorY - chairY) / maxPull) * 100));
       ui.stat.textContent = `拉弓蓄力 ${power}%`;
     };
@@ -336,7 +373,7 @@
     ui.canvas.addEventListener('pointermove', onMove);
     ui.canvas.addEventListener('pointerup', onUp);
     ui.canvas.addEventListener('pointercancel', onUp);
-    ui.skipBtn.onclick = () => { closeMinigame(); onComplete({ summary: '整張椅子彈飛出窗外 45 公尺直接插進樹叢！' }); };
+    ui.skipBtn.onclick = () => { closeMinigame(); onComplete({ summary: '老師站身後拉滿彈弓，連人帶椅呼嘯穿過全班直撞大黑板！' }); };
 
     activeCleanup = () => {
       if (rafId) cancelAnimationFrame(rafId);
@@ -349,139 +386,182 @@
 
     function loop() {
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#FFF5D6';
-      ctx.fillRect(0, 0, wallX, groundY);
-      ctx.fillStyle = '#1E4D3B';
-      ctx.strokeStyle = '#8C5A32';
-      ctx.lineWidth = 4;
-      ctx.fillRect(14, h * 0.14, wallX * 0.65, h * 0.24);
-      ctx.strokeRect(14, h * 0.14, wallX * 0.65, h * 0.24);
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.font = '900 13px "Noto Sans TC", sans-serif';
-      ctx.fillText('國語課：坐好！', 24, h * 0.26);
 
-      ctx.fillStyle = '#90E0EF';
-      ctx.fillRect(wallX, 0, w - wallX, groundY);
-      ctx.fillStyle = '#40916C';
-      ctx.strokeStyle = '#1A1A2E';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(w * 0.84, groundY - 12, 34, Math.PI, 0);
-      ctx.arc(w * 0.93, groundY - 6, 24, Math.PI, 0);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#DDA15E';
-      ctx.fillRect(0, groundY, wallX, h - groundY);
-      ctx.fillStyle = '#52B788';
-      ctx.fillRect(wallX, groundY, w - wallX, h - groundY);
-      ctx.strokeStyle = '#1A1A2E';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY); ctx.lineTo(w, groundY);
-      ctx.stroke();
-
-      ctx.fillStyle = '#E9ECEF';
-      ctx.fillRect(wallX - 10, 0, 20, winTop);
-      ctx.strokeRect(wallX - 10, 0, 20, winTop);
-      ctx.fillRect(wallX - 10, winBot, 20, groundY - winBot);
-      ctx.strokeRect(wallX - 10, winBot, 20, groundY - winBot);
-
-      if (!windowBroken) {
-        ctx.fillStyle = 'rgba(180,240,255,0.58)';
-        ctx.fillRect(wallX - 5, winTop, 10, winBot - winTop);
-        drawComicText(ctx, '窗外 ➡', wallX + 38, (winTop + winBot) / 2, 14, '#FFFFFF');
+      // Wooden Classroom Floor
+      ctx.fillStyle = '#F6E7CB';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(140, 90, 50, 0.16)';
+      ctx.lineWidth = 2;
+      for (let fy = 95; fy < h; fy += 34) {
+        ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(w, fy); ctx.stroke();
       }
 
-      // Slingshot fork
-      ctx.strokeStyle = '#7F4F24';
-      ctx.lineWidth = 10;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(anchorX, groundY); ctx.lineTo(anchorX, anchorY + 26);
-      ctx.lineTo(anchorX - 14, anchorY - 4);
-      ctx.moveTo(anchorX, anchorY + 26); ctx.lineTo(anchorX + 14, anchorY - 4);
-      ctx.stroke();
+      // Front Wall & GIANT GREEN BLACKBOARD!
+      ctx.fillStyle = '#E9ECEF';
+      ctx.fillRect(0, 0, w, boardY + boardH + 14);
+      ctx.fillStyle = '#1E4D3B';
+      ctx.strokeStyle = '#8C5A32';
+      ctx.lineWidth = 6;
+      ctx.fillRect(boardLeft, boardY, boardW, boardH);
+      ctx.strokeRect(boardLeft, boardY, boardW, boardH);
+      // Chalk Tray & Eraser
+      ctx.fillStyle = '#DDA15E';
+      ctx.fillRect(boardLeft + 24, boardY + boardH + 1, 70, 7);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 16px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('📖 國語課・黑板（瞄準這裡！）', w / 2, boardY + 38);
 
+      // Spiderweb Crack on Blackboard when Smashed!
+      if (boardCracked) {
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3.5;
+        for (let ray = 0; ray < 8; ray++) {
+          const ang = (Math.PI * 2 * ray) / 8 + 0.2;
+          ctx.beginPath();
+          ctx.moveTo(crackX, crackY);
+          ctx.lineTo(crackX + Math.cos(ang) * 24, crackY + Math.sin(ang) * 18);
+          ctx.lineTo(crackX + Math.cos(ang + 0.18) * 44, crackY + Math.sin(ang + 0.18) * 28);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw ALL 8 Classroom Desks & Chairs!
+      desks.forEach((d) => {
+        // Wooden School Desk
+        ctx.fillStyle = d.isNaughty ? '#FFD166' : '#DDA15E';
+        ctx.strokeStyle = '#1A1A2E';
+        ctx.lineWidth = 3;
+        ctx.fillRect(d.x - 24, d.y - 16, 48, 22);
+        ctx.strokeRect(d.x - 24, d.y - 16, 48, 22);
+
+        if (!d.isNaughty) {
+          // Quiet Classmate Chair + Sitting Classmate
+          ctx.fillStyle = '#C68B59';
+          ctx.fillRect(d.x - 14, d.y + 10, 28, 16);
+          ctx.strokeRect(d.x - 14, d.y + 10, 28, 16);
+
+          // Tiny Sitting Classmate Watching!
+          ctx.fillStyle = d.shirt;
+          ctx.beginPath(); ctx.arc(d.x, d.y + 15, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFD6B0';
+          ctx.beginPath(); ctx.arc(d.x, d.y + 4, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1A1A2E';
+          ctx.beginPath(); ctx.arc(d.x, d.y + 1, 10, Math.PI, 0); ctx.fill();
+          if (d.ducked) {
+            drawComicText(ctx, '哇！', d.x, d.y - 18, 11, '#FF4757');
+          }
+        }
+      });
+
+      // Teacher Standing Directly Behind the Naughty Kid's Chair!
+      ctx.save();
+      ctx.translate(teacherX, teacherY);
+      ctx.fillStyle = '#2B2D42';
+      ctx.strokeStyle = '#FFD93D';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👩‍🏫', 0, 1);
+      ctx.restore();
+      drawComicText(ctx, '老師站後面', teacherX, teacherY + 26, 11, '#FFFFFF');
+
+      // Slingshot Elastic Bands & Upward Aiming Line toward Blackboard
       if (phase === 'aim') {
         ctx.strokeStyle = '#D62828';
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(anchorX - 12, anchorY - 2); ctx.lineTo(chairX, chairY + 6); ctx.lineTo(anchorX + 12, anchorY - 2);
+        ctx.moveTo(anchorX - 24, anchorY - 4);
+        ctx.lineTo(chairX, chairY + 10);
+        ctx.lineTo(anchorX + 24, anchorY - 4);
         ctx.stroke();
 
-        const pdx = Math.max(18, anchorX - chairX);
-        const pdy = anchorY - chairY;
-        const pvx = Math.max(8.8, pdx * 0.2);
-        const pvy = Math.min(-6.8, pdy * 0.2 - 2.6);
+        // Dotted Trajectory Preview pointing UP to Blackboard!
+        const pdx = anchorX - chairX;
+        const pdy = Math.min(-24, anchorY - chairY);
+        const pvx = Math.max(-5.5, Math.min(5.5, pdx * 0.14));
+        const pvy = Math.min(-11.5, pdy * 0.22 - 4.0);
         ctx.fillStyle = '#FF4757';
         for (let step = 1; step <= 14; step++) {
-          const t = step * 2.1;
-          const px = chairX + pvx * t;
-          const py = chairY + pvy * t + 0.5 * 0.36 * t * t;
-          if (py > groundY) break;
+          const px = chairX + pvx * step * 1.4;
+          const py = chairY + pvy * step * 1.4;
+          if (py < boardY + 12) break;
           ctx.beginPath();
-          ctx.arc(px, py, Math.max(2.5, 5.5 - step * 0.24), 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(2.5, 5.5 - step * 0.2), 0, Math.PI * 2);
           ctx.fill();
         }
-        if (!dragging) drawComicText(ctx, '⬅ 按住往後拉！', anchorX + 10, anchorY - 62, 15, '#FFD93D');
+        if (!dragging) {
+          drawComicText(ctx, '👇 按住調皮小孩椅子往下拉！', w / 2, h * 0.92, 14, '#FFD93D');
+        }
       }
 
+      // Launch Physics Toward Blackboard!
       if (phase === 'flying') {
         chairX += vx;
         chairY += vy;
-        vy += 0.36;
-        angle += 0.2;
-        if (!windowBroken && chairX >= wallX - 14) {
-          windowBroken = true;
+        angle += 0.24;
+        if (chairX < 28 || chairX > w - 28) vx *= -0.8;
+
+        // Nearby classmates duck in shock as chair zooms past!
+        desks.forEach((d) => {
+          if (!d.isNaughty && Math.hypot(d.x - chairX, d.y - chairY) < 62) {
+            d.ducked = true;
+          }
+        });
+
+        // SMASH DIRECTLY INTO THE BLACKBOARD!
+        if (chairY <= boardY + boardH - 4) {
+          chairY = boardY + boardH - 4;
+          phase = 'smashed';
+          boardCracked = true;
+          crackX = Math.max(boardLeft + 34, Math.min(boardLeft + boardW - 34, chairX));
+          crackY = boardY + boardH * 0.52;
+          ui.stat.textContent = '💥 撞爆黑板！！';
           Game.audio.playCrash();
-          spawnParticles(wallX, chairY, '#90E0EF', 18);
-          popups.push({ text: '破窗飛出！！💥', x: wallX + 14, y: Math.max(55, chairY - 30), color: '#FF4757', life: 1 });
-        }
-        if (chairY >= groundY - 18) {
-          chairY = groundY - 18;
-          vy = -Math.abs(vy) * 0.45;
-          vx *= 0.68;
-          bounceCount++;
-          Game.audio.playCrash();
-          spawnParticles(chairX, groundY - 8, '#52B788', 12);
-        }
-        if (chairX > w + 42 || bounceCount >= 2 || (Math.abs(vx) < 0.6 && bounceCount >= 1)) {
-          phase = 'done';
-          ui.stat.textContent = '🏆 完美彈飛出窗！';
-          const meters = Math.round(36 + Math.random() * 24);
+          Game.audio.playEraser();
+          spawnParticles(crackX, crackY, '#FFFFFF', 26); // Huge chalk dust blast!
+          spawnParticles(crackX, crackY, '#C68B59', 14); // Wooden chair splinters!
+          spawnParticles(crackX, crackY, '#FFD93D', 12);
+          popups.push({ text: '轟！！撞爆黑板！！💥', x: w / 2, y: boardY + boardH + 34, color: '#FF4757', life: 1.2 });
           setTimeout(() => {
             closeMinigame();
-            onComplete({ summary: `整張椅子飛出教室窗外 ${meters} 公尺直插樹叢！` });
-          }, 720);
+            onComplete({ summary: '老師站身後拉滿彈弓，連人帶椅呼嘯越過 7 位同學直撞爆大黑板！' });
+          }, 900);
         }
       }
 
-      // Draw Wooden Chair + Brat
+      // Draw Naughty Kid's Chair + Naughty Kid!
       ctx.save();
       ctx.translate(chairX, chairY);
       ctx.rotate(angle);
       ctx.fillStyle = '#C68B59';
       ctx.strokeStyle = '#1A1A2E';
       ctx.lineWidth = 3;
-      ctx.fillRect(-20, -24, 8, 36); ctx.strokeRect(-20, -24, 8, 36);
-      ctx.fillRect(-20, 6, 36, 8); ctx.strokeRect(-20, 6, 36, 8);
-      ctx.beginPath();
-      ctx.moveTo(-16, 14); ctx.lineTo(-18, 30);
-      ctx.moveTo(12, 14); ctx.lineTo(14, 30);
-      ctx.stroke();
+      ctx.fillRect(-17, -14, 34, 26);
+      ctx.strokeRect(-17, -14, 34, 26);
+      ctx.fillStyle = '#8C5A32';
+      ctx.fillRect(-17, 10, 34, 7);
+      ctx.strokeRect(-17, 10, 34, 7);
       ctx.restore();
-      drawMiniBrat(ctx, chairX + 2, chairY - 12, ev, { scale: 0.68, rot: angle, mood: dragging || phase !== 'aim' ? 'panic' : 'smug' });
+      drawMiniBrat(ctx, chairX, chairY - 4, ev, {
+        scale: 0.72,
+        rot: angle,
+        mood: phase === 'smashed' ? 'hurt' : dragging || phase === 'flying' ? 'panic' : 'smug'
+      });
 
       particles.forEach((pt, idx) => {
-        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.22; pt.life -= 0.032;
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.22; pt.life -= 0.028;
         if (pt.life <= 0) { particles.splice(idx, 1); return; }
         ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); ctx.globalAlpha = 1;
       });
       popups.forEach((pp, idx) => {
-        pp.y -= 0.9; pp.life -= 0.022;
+        pp.y -= 0.7; pp.life -= 0.02;
         if (pp.life <= 0) { popups.splice(idx, 1); return; }
-        ctx.globalAlpha = Math.min(1, pp.life * 1.5); drawComicText(ctx, pp.text, pp.x, pp.y, 21, pp.color); ctx.globalAlpha = 1;
+        ctx.globalAlpha = Math.min(1, pp.life * 1.4); drawComicText(ctx, pp.text, pp.x, pp.y, 20, pp.color); ctx.globalAlpha = 1;
       });
 
       rafId = requestAnimationFrame(loop);
@@ -509,7 +589,13 @@
     let runnerIdx = 0;
     let rafId = null;
     let stepTick = 0;
-    const screams = ['老師我腳要斷了！', '為什麼畫這麼彎嗚嗚！', '喘不過氣啦！', '我不敢搗蛋了！'];
+    const screams = [
+      '老師對不起！我錯了嗚嗚！',
+      '對不起！以後一定乖乖做操！',
+      '老師原諒我…腳要斷了嗚嗚！',
+      '對不起老師！不敢再搗蛋了！',
+      '哈…哈…老師請大人有大量！'
+    ];
     let scream = screams[0];
 
     const getPos = (e) => {
@@ -602,10 +688,11 @@
       if (phase === 'run' || phase === 'done') {
         const pt = path[Math.min(Math.floor(runnerIdx), path.length - 1)];
         if (phase === 'run') {
-          runnerIdx += Math.max(0.8, path.length / 85);
+          // 1/3 slower speed so player enjoys watching the brat apologize while running!
+          runnerIdx += Math.max(0.26, path.length / 255);
           stepTick++;
-          if (stepTick % 14 === 0) Game.audio.playClick();
-          if (stepTick % 28 === 0) scream = screams[Math.floor(Math.random() * screams.length)];
+          if (stepTick % 20 === 0) Game.audio.playClick();
+          if (stepTick % 45 === 0) scream = screams[Math.floor(stepTick / 45) % screams.length];
           if (runnerIdx >= path.length - 1) {
             phase = 'done';
             Game.audio.playCrash();
@@ -1044,18 +1131,28 @@
     let dragging = false;
     let lastX = 0;
     let done = false;
+    let flyX = 0;
+    let flyY = 0;
+    let flyVx = 11.5;
+    let flyVy = -13.5;
+    let flyRot = 0;
+    let flyScale = 1;
+    let flyFinished = false;
+    const flyTrail = [];
     let rafId = null;
 
     function checkGlobeComplete() {
       if (!done && rpm >= 10000) {
         done = true;
         dragging = false;
-        Game.audio.playSpinWhirl();
-        ui.stat.textContent = '🌪️ 10,000 RPM 轉到吐！';
-        setTimeout(() => {
-          closeMinigame();
-          onComplete({ summary: '手指把巨型地球儀飆破 10,000 RPM，屁孩臉色發綠直接暈倒！' });
-        }, 800);
+        const cx = w / 2, cy = h * 0.52, gr = Math.min(w, h) * 0.3;
+        flyX = cx + Math.cos(angle) * (gr * 0.65);
+        flyY = cy + Math.sin(angle * 0.5) * 26;
+        flyVx = 10.5;
+        flyVy = -12.5;
+        flyRot = angle * 1.6;
+        Game.audio.playBossKO();
+        ui.stat.textContent = '🚀 10,000 RPM 甩飛出地球！';
       }
     }
 
@@ -1140,12 +1237,40 @@
       ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI * 2); ctx.stroke();
 
-      // Brat Stuck to the Spinning Globe!
-      const bx = cx + Math.cos(angle) * (gr * 0.65);
-      const by = cy + Math.sin(angle * 0.5) * 26;
-      drawMiniBrat(ctx, bx, by, ev, { scale: 0.95, rot: angle * 1.6, mood: rpm > 3500 ? 'dizzy' : 'panic', green: rpm > 4500 });
+      // Brat Stuck to the Spinning Globe -> Rockets COMPLETELY OUT OF FRAME at 10,000 RPM!
+      if (!done) {
+        const bx = cx + Math.cos(angle) * (gr * 0.65);
+        const by = cy + Math.sin(angle * 0.5) * 26;
+        drawMiniBrat(ctx, bx, by, ev, { scale: 0.95, rot: angle * 1.6, mood: rpm > 3500 ? 'dizzy' : 'panic', green: rpm > 4500 });
+      } else {
+        flyX += flyVx;
+        flyY += flyVy;
+        flyRot += 0.52;
+        flyScale = Math.max(0.15, flyScale * 0.965);
+        flyTrail.push({ x: flyX, y: flyY, alpha: 0.9 });
+        if (flyTrail.length > 22) flyTrail.shift();
 
-      drawComicText(ctx, done ? '嘔…世界都在轉！！💫' : '👈 左右瘋狂滑動加速轉！ 👉', w / 2, h * 0.9, 16, '#FFD93D');
+        // Sparkling Comet Trail!
+        flyTrail.forEach((tr, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? `rgba(255,217,61,${tr.alpha})` : `rgba(255,71,87,${tr.alpha})`;
+          ctx.beginPath(); ctx.arc(tr.x, tr.y, 4 + idx * 0.35, 0, Math.PI * 2); ctx.fill();
+          tr.alpha *= 0.92;
+        });
+
+        drawMiniBrat(ctx, flyX, flyY, ev, { scale: flyScale, rot: flyRot, mood: 'dizzy', green: true });
+        drawComicText(ctx, '🚀 離心力甩飛出畫面啦！！', w / 2, h * 0.25, 20, '#FF4757');
+
+        if (!flyFinished && (flyX > w + 55 || flyY < -55)) {
+          flyFinished = true;
+          drawComicText(ctx, '✨', w - 26, 36, 32, '#FFD93D');
+          setTimeout(() => {
+            closeMinigame();
+            onComplete({ summary: '巨型地球儀飆破 10,000 RPM，屁孩被離心力直接甩飛出畫面外！' });
+          }, 420);
+        }
+      }
+
+      drawComicText(ctx, done ? '啊——我飛出地球了——✨' : '👈 左右瘋狂滑動加速轉！ 👉', w / 2, h * 0.9, 16, '#FFD93D');
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1475,9 +1600,57 @@
       ctx.font = '24px sans-serif';
       ctx.fillText('🐸', w * 0.78, waterY + 28);
 
-      // Teacher Boot Ready to Kick on Left!
-      ctx.font = '44px sans-serif';
-      ctx.fillText('🦶', w * 0.08 + (phase !== 'gauge' ? 28 : 0), h * 0.58);
+      // Detailed Adult Teacher Leg Wearing Slacks + Polished Leather Shoe!
+      ctx.save();
+      const hipX = w * 0.04;
+      const hipY = h * 0.50;
+      const kickRot = phase === 'gauge' ? 0.52 - gauge * 0.32 : -0.58;
+      ctx.translate(hipX, hipY);
+      ctx.rotate(kickRot);
+      // Dark Adult Trousers / Slacks Leg
+      ctx.fillStyle = '#2B2D42';
+      ctx.strokeStyle = '#1A1A2E';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-10, -14, 62, 32, 8);
+      ctx.fill(); ctx.stroke();
+      // White Sock Peek
+      ctx.fillStyle = '#FFFDF5';
+      ctx.fillRect(48, -11, 14, 26);
+      ctx.strokeRect(48, -11, 14, 26);
+      // Polished Adult Leather Dress Shoe with Laces & Sole!
+      ctx.fillStyle = '#4A2C2A';
+      ctx.beginPath();
+      ctx.moveTo(58, -14);
+      ctx.lineTo(80, -12);
+      ctx.quadraticCurveTo(104, -4, 108, 12);
+      ctx.quadraticCurveTo(106, 22, 80, 21);
+      ctx.lineTo(58, 20);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Dark Shoe Sole & White Laces & Gloss Highlight
+      ctx.fillStyle = '#1A1A2E';
+      ctx.fillRect(58, 15, 48, 6);
+      ctx.strokeStyle = '#FFFDF5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(72, -10); ctx.lineTo(78, -2);
+      ctx.moveTo(80, -8); ctx.lineTo(86, 0);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.ellipse(94, 4, 7, 3, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Speed Arc when Adult Shoe Kicks!
+      if (phase === 'flying') {
+        ctx.save();
+        ctx.strokeStyle = '#FF4757';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(hipX + 46, hipY, 72, -0.9, 0.4);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       if (phase === 'gauge') {
         gauge += gaugeDir * 0.032;
@@ -1561,13 +1734,28 @@
 
     let wallHits = 0;
     let kidHits = 0;
+    let propHits = 0;
+    let pondHits = 0;
+    let drownTimer = 0;
+    let micWave = 0;
+    let dustCd = 0;
     const skidMarks = [];
     const sparks = [];
     const popups = [];
 
+    // ALL Interactive Campus Landmarks + Obstacles!
+    const landmarks = {
+      building: { x: 16, y: 16, w: w * 0.44, h: h * 0.17, cd: 0 },
+      podium: { x: w * 0.56, y: 16, w: w * 0.38, h: h * 0.14, cd: 0 },
+      pond: { cx: w * 0.86, cy: h * 0.51, rx: w * 0.12, ry: h * 0.11, cd: 0 },
+      track: { cx: w * 0.45, cy: h * 0.54, rx: w * 0.34, ry: h * 0.21 },
+      gate: { x: 16, y: h - 40, w: w * 0.28, h: 25, cd: 0 },
+      shop: { x: w * 0.66, y: h - 40, w: w * 0.28, h: 25, cd: 0 }
+    };
+
     const obstacles = [
       { x: w * 0.28, y: h * 0.34, r: 22, label: '柱子' },
-      { x: w * 0.74, y: h * 0.68, r: 24, label: '花圃' }
+      { x: w * 0.72, y: h * 0.72, r: 24, label: '花圃' }
     ];
 
     const wildKids = [];
@@ -1611,7 +1799,7 @@
       if (finished) return;
       finished = true;
       closeMinigame();
-      onComplete({ wallHits: Math.max(4, wallHits), kidHits: Math.max(3, kidHits) });
+      onComplete({ wallHits: Math.max(4, wallHits), kidHits: Math.max(3, kidHits), propHits: Math.max(2, propHits), pondHits });
     };
 
     activeCleanup = () => {
@@ -1623,16 +1811,20 @@
       ui.skipBtn.onclick = null;
     };
 
+    function hitRect(cx, cy, r, box) {
+      return cx + r > box.x && cx - r < box.x + box.w && cy + r > box.y && cy - r < box.y + box.h;
+    }
+
     function loop() {
       const elapsed = (performance.now() - startTime) / 1000;
       const remain = Math.max(0, DURATION - elapsed);
-      ui.stat.textContent = `${remain.toFixed(1)} 秒｜撞擊 ${wallHits + kidHits}`;
+      ui.stat.textContent = `${remain.toFixed(1)} 秒｜互動 ${wallHits + kidHits + propHits + pondHits}`;
 
       if (remain <= 0 && !finished) {
         finished = true;
         Game.audio.playBossKO();
         closeMinigame();
-        onComplete({ wallHits, kidHits });
+        onComplete({ wallHits, kidHits, propHits, pondHits });
         return;
       }
 
@@ -1647,6 +1839,27 @@
         chair.vx += (dx / dist) * pull;
         chair.vy += (dy / dist) * pull;
       }
+
+      // Check Ecological Pond Drowning Interaction!
+      const pn = landmarks.pond;
+      const inPond = Math.pow((chair.x - pn.cx) / pn.rx, 2) + Math.pow((chair.y - pn.cy) / pn.ry, 2) <= 1.05;
+      if (pn.cd > 0) pn.cd--;
+      if (inPond) {
+        drownTimer = 26;
+        chair.vx *= 0.84; // Viscous water slowdown!
+        chair.vy *= 0.84;
+        if (Math.random() < 0.45) addSpark(chair.x, chair.y, '#90E0EF', 2);
+        if (pn.cd === 0) {
+          pondHits++;
+          pn.cd = 45;
+          Game.audio.playSplashKick();
+          addSpark(chair.x, chair.y, '#4CC9F0', 18);
+          addPop('🐸 掉進生態池溺水！咕嚕咕嚕！', pn.cx - 24, pn.cy - 26, '#72EFDD');
+        }
+      } else if (drownTimer > 0) {
+        drownTimer--;
+      }
+
       chair.vx *= 0.935;
       chair.vy *= 0.935;
       chair.x += chair.vx;
@@ -1654,6 +1867,59 @@
       const speed = Math.hypot(chair.vx, chair.vy);
       chair.rot += speed * 0.045;
       if (chair.hitCooldown > 0) chair.hitCooldown--;
+      if (micWave > 0) micWave += 4;
+      if (micWave > 95) micWave = 0;
+
+      // Interactive Landmarks: 教學大樓 / 司令台 / 校門口 / 合作社 / 操場紅土!
+      if (landmarks.building.cd > 0) landmarks.building.cd--;
+      if (hitRect(chair.x, chair.y, 18, landmarks.building) && landmarks.building.cd === 0) {
+        propHits++; landmarks.building.cd = 38;
+        chair.vy = Math.abs(chair.vy) * 0.8 + 4.5;
+        Game.audio.playCrash();
+        addSpark(chair.x, chair.y, '#FFE5B4', 14);
+        addPop('🏫 撞裂教學大樓！全校圍觀！', landmarks.building.x + 80, landmarks.building.y + 42, '#FFD93D');
+      }
+
+      if (landmarks.podium.cd > 0) landmarks.podium.cd--;
+      if (hitRect(chair.x, chair.y, 18, landmarks.podium) && landmarks.podium.cd === 0) {
+        propHits++; landmarks.podium.cd = 42;
+        chair.vy = Math.abs(chair.vy) * 0.8 + 4.5;
+        micWave = 8;
+        Game.audio.playRecorderBonk();
+        addSpark(chair.x, chair.y, '#FFD93D', 14);
+        addPop('🎤 全校廣播：恐龍家長來道歉啦！', landmarks.podium.x + 40, landmarks.podium.y + 40, '#FFD93D');
+      }
+
+      if (landmarks.gate.cd > 0) landmarks.gate.cd--;
+      if (hitRect(chair.x, chair.y, 18, landmarks.gate) && landmarks.gate.cd === 0) {
+        propHits++; landmarks.gate.cd = 40;
+        chair.vy = -Math.abs(chair.vy) * 0.8 - 4.5;
+        Game.audio.playBucket();
+        addSpark(chair.x, chair.y, '#ADB5BD', 14);
+        addPop('🚪 撞凹校門！警衛喊禁止停車！', landmarks.gate.x + 65, landmarks.gate.y - 22, '#FFFFFF');
+      }
+
+      if (landmarks.shop.cd > 0) landmarks.shop.cd--;
+      if (hitRect(chair.x, chair.y, 18, landmarks.shop) && landmarks.shop.cd === 0) {
+        propHits++; landmarks.shop.cd = 40;
+        chair.vy = -Math.abs(chair.vy) * 0.8 - 4.5;
+        Game.audio.playCrash();
+        addSpark(chair.x, chair.y, '#FF5D8F', 12);
+        addSpark(chair.x, chair.y, '#FFD93D', 12);
+        addPop('🏪 撞翻合作社！零食飲料滿天飛！', landmarks.shop.x + 12, landmarks.shop.y - 24, '#FFAFCC');
+      }
+
+      // Red Clay Track Dust Storm!
+      if (dustCd > 0) dustCd--;
+      const tk = landmarks.track;
+      const onTrack = Math.pow((chair.x - tk.cx) / tk.rx, 2) + Math.pow((chair.y - tk.cy) / tk.ry, 2) <= 1;
+      if (onTrack && speed > 4.5) {
+        addSpark(chair.x, chair.y, '#E07A5F', 2);
+        if (dustCd === 0) {
+          propHits++; dustCd = 55;
+          addPop('🏟️ 吃滿嘴操場紅土！咳咳！', chair.x, chair.y - 26, '#FF9F1C');
+        }
+      }
 
       if (speed > 4.2) {
         skidMarks.push({ x: chair.x, y: chair.y, alpha: 0.55 });
@@ -1713,6 +1979,28 @@
       ctx.clearRect(0, 0, w, h);
       drawSchoolCampusMap(ctx, w, h);
 
+      // Podium Broadcast Shockwave Ring!
+      if (micWave > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 71, 87, 0.75)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(landmarks.podium.x + landmarks.podium.w / 2, landmarks.podium.y + landmarks.podium.h / 2, micWave, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Ecological Pond Splash Bubbles when Boss is Drowning!
+      if (drownTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(chair.x, chair.y, 26 + (26 - drownTimer), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       skidMarks.forEach((sm) => {
         ctx.fillStyle = `rgba(120, 60, 20, ${sm.alpha})`;
         ctx.beginPath(); ctx.arc(sm.x, sm.y, 6, 0, Math.PI * 2); ctx.fill();
@@ -1753,7 +2041,7 @@
       ctx.beginPath(); ctx.moveTo(-16, -16); ctx.lineTo(16, 16); ctx.moveTo(16, -16); ctx.lineTo(-16, 16); ctx.stroke();
       ctx.fillStyle = '#FF4757'; ctx.beginPath(); ctx.arc(-6, 3, 4, 0, Math.PI * 2); ctx.arc(6, 3, 4, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      drawComicText(ctx, '救命啊啊！', chair.x, chair.y - 28, 12, '#FFFFFF');
+      drawComicText(ctx, drownTimer > 0 ? '咕嚕咕嚕溺水啦！🫧' : '救命啊啊！', chair.x, chair.y - 28, 12, drownTimer > 0 ? '#72EFDD' : '#FFFFFF');
 
       // Teacher
       ctx.save();

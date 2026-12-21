@@ -1534,9 +1534,15 @@ html, body {
   position: absolute;
   top: 48%;
   left: 50%;
-  font-size: 74px;
+  width: 170px;
+  height: 108px;
   transform: translate(-50%, -50%);
-  animation: kickSwing 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.35) forwards;
+  animation: kickSwing 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.35) forwards;
+}
+
+.fx-kick-shoe svg {
+  width: 100%;
+  height: 100%;
 }
 
 .fx-lightning-bolts {

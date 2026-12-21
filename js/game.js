@@ -3,7 +3,8 @@
 
   const Game = (global.Game = global.Game || {});
 
-  const BOSS_THRESHOLD = 5;
+  const BOSS_THRESHOLD = 8;
+  const ANGEL_PROBABILITY = 0.20;
   const SLAP_DURATION_SEC = 9.0;
   const SLAP_DRAG_GOAL = 15;
 
@@ -277,8 +278,8 @@
   // ==================== CLASSROOM GAMEPLAY ====================
   function pickNextClassroomEvent() {
     state.eventCount++;
-    // Mix in refreshing Angel students every ~4th event (and guaranteed on event 4)
-    const shouldBeAngel = state.eventCount % 4 === 0;
+    // 20% chance for Angel student, 80% chance for Brat student!
+    const shouldBeAngel = Math.random() < ANGEL_PROBABILITY;
     if (shouldBeAngel) {
       const pool = Game.data.ANGEL_EVENTS.filter((e) => !state.lastAngelIds.includes(e.id));
       const chosen = pool.length ? pickRandom(pool) : pickRandom(Game.data.ANGEL_EVENTS);
@@ -286,7 +287,7 @@
       return chosen;
     }
 
-    // Rotate cleanly through all 6 subjects + 3 campus events in order!
+    // Rotate cleanly through all 6 subjects + 3 campus events!
     const ev = Game.data.BRAT_EVENTS[state.bratCursor % Game.data.BRAT_EVENTS.length];
     state.bratCursor++;
     return ev;
@@ -531,7 +532,7 @@
       triggerShake('lg');
       const shoe = document.createElement('div');
       shoe.className = 'fx-kick-shoe';
-      shoe.textContent = '🦶';
+      shoe.innerHTML = Game.characters.getTeacherKickSVG();
       el['projectile-layer'].appendChild(shoe);
       spawnSparkles(['💥', '👟', '⭐']);
       finishBratResolution(
@@ -593,9 +594,9 @@
     bossBtn.className = 'schedule-item-btn';
     bossBtn.style.background = '#ffe5ec';
     bossBtn.innerHTML = `
-      <span class="sch-subject">🦖 魔王對決</span>
+      <span class="sch-subject">🦖 魔王對決（8位）</span>
       <span class="sch-title">召喚恐龍家長</span>
-      <span class="sch-move">👋 9秒耳光＋拖椅暴走</span>
+      <span class="sch-move">👋 9秒耳光＋全校園拖行</span>
     `;
     bossBtn.addEventListener('click', () => {
       Game.audio.playClick();
@@ -950,7 +951,7 @@
     state.lastBossWasDragged = !!didDrag;
 
     const codexNote = didDrag
-      ? `狂賞 ${totalSlaps} 記耳光後綁上椅子拖遍校園（撞牆 ${dragStats.wallHits} 次、被野孩子撞 ${dragStats.kidHits} 次）！`
+      ? `狂賞 ${totalSlaps} 記耳光後綁上椅子拖遍校園（撞牆 ${dragStats.wallHits} 次、野孩子 ${dragStats.kidHits} 次、設施互動 ${dragStats.propHits || 0} 次）！`
       : `被老師怒嗆後，狂賞 ${totalSlaps} 記耳光轟飛出校門！`;
     recordCodex(`🦖 ${state.activeBoss.name}`, codexNote, didDrag ? '🪑 拖椅超渡' : '🏆 已超渡');
 
@@ -958,8 +959,9 @@
       setSpeedlines(false);
       el['boss-deck'].classList.remove('hidden');
       if (didDrag) {
+        const extra = dragStats.pondHits > 0 ? `、掉進生態池溺水 ${dragStats.pondHits} 次` : '';
         el['boss-victory-text'].textContent =
-          `狂賞 ${totalSlaps} 記耳光＋綁椅拖行校園（撞牆 ${dragStats.wallHits} 次、被野孩子撞飛 ${dragStats.kidHits} 次）！${state.activeBoss.dragKoMessage}`;
+          `狂賞 ${totalSlaps} 記耳光＋綁椅拖行校園（撞牆/設施 ${dragStats.wallHits + (dragStats.propHits || 0)} 次、被野孩子撞飛 ${dragStats.kidHits} 次${extra}）！${state.activeBoss.dragKoMessage}`;
       } else {
         el['boss-victory-text'].textContent =
           `共賞了 ${totalSlaps} 記響亮耳光！${state.activeBoss.koMessage}（💡 下次 9 秒內搧滿 ${SLAP_DRAG_GOAL} 下可解鎖「綁椅子校園拖行大暴走」！）`;
@@ -1275,6 +1277,9 @@
     Game.testAPI = {
       getState: () => ({
         bossPhase: state.bossPhase,
+        bossThreshold: BOSS_THRESHOLD,
+        angelProbability: ANGEL_PROBABILITY,
+        bossCatalogCount: Game.data.BOSSES.length,
         slapCount: state.slapCount,
         slapDuration: SLAP_DURATION_SEC,
         slapGoal: SLAP_DRAG_GOAL,
@@ -1283,6 +1288,7 @@
         lastBossWasDragged: state.lastBossWasDragged,
         stats: { ...state.stats }
       }),
+      sampleNextEventType: () => pickNextClassroomEvent().type,
       triggerBossNow: () => triggerBossIntro(),
       loadBratById: (id) => {
         const ev = Game.data.BRAT_EVENTS.find((b) => b.id === id);

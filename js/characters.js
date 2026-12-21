@@ -511,91 +511,163 @@
     </svg>`;
   }
 
-  // ==================== ENTITLED PARENT BOSSES ====================
-  function getBossSVG(bossId, mood = 'arrogant', slapCount = 0) {
-    const isSlapped = mood === 'slapped';
-    const isShocked = mood === 'shocked';
-    const swellScale = Math.min(1.5, 1 + slapCount * 0.06);
+  // ==================== ADULT TEACHER SHOE KICK SVG ====================
+  function getTeacherKickSVG() {
+    return `
+    <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+      <line x1="8" y1="36" x2="54" y2="50" stroke="#FF4757" stroke-width="6" stroke-linecap="round"/>
+      <line x1="4" y1="68" x2="48" y2="72" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
+      <line x1="12" y1="102" x2="58" y2="94" stroke="#FF4757" stroke-width="5" stroke-linecap="round"/>
+      <g transform="rotate(-14 110 70)">
+        <path d="M10,36 L112,48 L106,96 L10,92 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="104" y="50" width="22" height="44" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="4.5"/>
+        <path d="M120,44 C138,44 152,58 178,62 C202,66 212,76 210,92 C208,104 188,106 154,104 L118,102 Z"
+          fill="#4A2C2A" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M118,96 L208,96 C206,105 186,108 154,106 L118,104 Z" fill="#1A1A2E"/>
+        <line x1="142" y1="54" x2="152" y2="66" stroke="#FFFDF5" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="154" y1="58" x2="164" y2="69" stroke="#FFFDF5" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="188" cy="78" rx="11" ry="4" transform="rotate(14 188 78)" fill="#FFFFFF" opacity="0.55"/>
+      </g>
+    </svg>`;
+  }
 
-    // Boss Appearance Configs
+  // ==================== 8 DISTINCT ENTITLED PARENT BOSSES ====================
+  function getBossOutfitAndHair(bossId, isSlapped, isShocked, isApology) {
     let hairBack = '';
     let hairFront = '';
     let outfit = '';
     let accessory = '';
+    const rot = isSlapped ? 'rotate(14 140 100) translate(10 -8)' : isApology ? 'rotate(6 140 90)' : '';
 
-    if (bossId === 'auntie') {
-      // 「我兒子最乖」美鳳阿姨：浮誇大捲髮＋豹紋裝＋名牌墨鏡
-      hairBack = `
-        <g transform="${isSlapped ? 'rotate(14 140 100) translate(10 -8)' : ''}">
-          <circle cx="68" cy="94" r="36" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="212" cy="94" r="36" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="96" cy="54" r="34" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="184" cy="54" r="34" fill="#5A2A2E" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="140" cy="46" r="38" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+    switch (bossId) {
+      case 'auntie':
+        hairBack = `<g transform="${rot}">
+          <circle cx="68" cy="94" r="34" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="212" cy="94" r="34" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="96" cy="56" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="184" cy="56" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="140" cy="48" r="36" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
         </g>`;
-      hairFront = `<path d="M80,96 C94,66 132,64 148,74 C168,62 192,72 200,96 C178,80 156,80 140,86 C120,78 96,82 80,96 Z"
-        fill="#5A2A27" stroke="#1A1A2E" stroke-width="4.5"/>`;
-      outfit = `
-        <path d="M56,265 C62,196 92,182 140,182 C188,182 218,196 224,265 Z" fill="#F4A261" stroke="#1A1A2E" stroke-width="5"/>
-        <!-- Leopard spots -->
-        <circle cx="96" cy="218" r="8" fill="#6C3B1F"/><circle cx="122" cy="240" r="7" fill="#6C3B1F"/>
-        <circle cx="176" cy="214" r="9" fill="#6C3B1F"/><circle cx="192" cy="242" r="7" fill="#6C3B1F"/>
-        <!-- Pearl Necklace -->
-        <g fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5">
-          <circle cx="114" cy="192" r="6"/><circle cx="127" cy="197" r="6"/>
-          <circle cx="140" cy="199" r="6"/><circle cx="153" cy="197" r="6"/><circle cx="166" cy="192" r="6"/>
+        hairFront = `<path d="M80,96 C94,66 132,64 148,74 C168,62 192,72 200,96 C178,80 156,80 140,86 C120,78 96,82 80,96 Z" fill="#5A2A27" stroke="#1A1A2E" stroke-width="4.5"/>`;
+        outfit = `<path d="M56,265 C62,196 92,182 140,182 C188,182 218,196 224,265 Z" fill="#F4A261" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="96" cy="218" r="8" fill="#6C3B1F"/><circle cx="122" cy="240" r="7" fill="#6C3B1F"/>
+          <circle cx="176" cy="214" r="9" fill="#6C3B1F"/><circle cx="192" cy="242" r="7" fill="#6C3B1F"/>
+          <g fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5">
+            <circle cx="114" cy="192" r="6"/><circle cx="127" cy="197" r="6"/><circle cx="140" cy="199" r="6"/><circle cx="153" cy="197" r="6"/><circle cx="166" cy="192" r="6"/>
+          </g>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(42 -26) rotate(36 140 112)' : isShocked ? 'translate(0 12) rotate(-5 140 112)' : ''}">
+          <rect x="86" y="100" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
+          <rect x="150" y="100" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
+          <line x1="130" y1="110" x2="150" y2="110" stroke="#FFD93D" stroke-width="4"/>
         </g>`;
-      accessory = isSlapped
-        ? `<g transform="translate(42 -26) rotate(36 140 112)">
-             <rect x="86" y="102" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
-             <rect x="150" y="102" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
-             <line x1="130" y1="112" x2="150" y2="112" stroke="#FFD93D" stroke-width="4"/>
-           </g>`
-        : `<g transform="${isShocked ? 'translate(0 12) rotate(-5 140 112)' : ''}">
-             <rect x="86" y="100" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
-             <rect x="150" y="100" width="44" height="22" rx="8" fill="#1A1A2E" stroke="#FFD93D" stroke-width="3.5"/>
-             <line x1="130" y1="110" x2="150" y2="110" stroke="#FFD93D" stroke-width="4"/>
-             <line x1="94" y1="106" x2="108" y2="106" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-             <line x1="158" y1="106" x2="172" y2="106" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-           </g>`;
-    } else if (bossId === 'tycoon') {
-      // 「我認識議員」國強董仔：油頭中分地中海＋粗金項鍊＋暴發戶紅Polo
-      hairBack = '';
-      hairFront = `
-        <g transform="${isSlapped ? 'rotate(-24 140 70) translate(-12 -14)' : ''}">
+        break;
+
+      case 'tycoon':
+        hairFront = `<g transform="${isSlapped ? 'rotate(-24 140 70) translate(-12 -14)' : ''}">
           <path d="M78,100 C74,60 100,48 112,68 C100,72 90,82 86,102 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
           <path d="M202,100 C206,60 180,48 168,68 C180,72 190,82 194,102 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
-          <!-- Precious comb-over strands! -->
           <path d="M108,58 Q142,40 176,62" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
           <path d="M114,66 Q142,50 170,68" fill="none" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
         </g>`;
-      outfit = `
-        <path d="M46,265 C52,194 86,180 140,180 C194,180 228,194 234,265 Z" fill="#D62828" stroke="#1A1A2E" stroke-width="5"/>
-        <polygon points="116,180 140,214 164,180" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
-        <!-- Giant Gold Chain -->
-        <path d="M104,186 Q140,234 176,186" fill="none" stroke="#FFD93D" stroke-width="11" stroke-linecap="round"/>
-        <path d="M104,186 Q140,234 176,186" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-dasharray="6 6"/>`;
-      accessory = `<path d="M114,136 Q140,126 166,136" fill="none" stroke="#1A1A2E" stroke-width="7" stroke-linecap="round"/>`;
-    } else {
-      // 「零體罰魔人」淑芬女士：尖銳包頭＋三角眼鏡＋投訴法條本
-      hairBack = `
-        <circle cx="140" cy="36" r="24" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5"/>
-        <line x1="106" y1="32" x2="174" y2="38" stroke="#FF4757" stroke-width="5" stroke-linecap="round"/>`;
-      hairFront = `<path d="M76,104 C76,52 108,44 140,44 C172,44 204,52 204,104 L140,72 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>`;
-      outfit = `
-        <path d="M56,265 C62,196 92,182 140,182 C188,182 218,196 224,265 Z" fill="#6D597A" stroke="#1A1A2E" stroke-width="5"/>
-        <polygon points="112,182 140,218 168,182" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="4"/>`;
-      accessory = isSlapped
-        ? `<g transform="translate(-34 -20) rotate(-32 140 112)">
-             <polygon points="84,104 130,108 122,124 92,122" fill="rgba(255,255,255,0.65)" stroke="#1A1A2E" stroke-width="4"/>
-             <polygon points="196,104 150,108 158,124 188,122" fill="rgba(255,255,255,0.65)" stroke="#1A1A2E" stroke-width="4"/>
-           </g>`
-        : `<g transform="${isShocked ? 'translate(0 8)' : ''}">
-             <polygon points="84,102 130,108 122,124 92,122" fill="rgba(255,255,255,0.5)" stroke="#1A1A2E" stroke-width="4"/>
-             <polygon points="196,102 150,108 158,124 188,122" fill="rgba(255,255,255,0.5)" stroke="#1A1A2E" stroke-width="4"/>
-             <line x1="130" y1="112" x2="150" y2="112" stroke="#1A1A2E" stroke-width="4"/>
-           </g>`;
+        outfit = `<path d="M46,265 C52,194 86,180 140,180 C194,180 228,194 234,265 Z" fill="#D62828" stroke="#1A1A2E" stroke-width="5"/>
+          <polygon points="116,180 140,214 164,180" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
+          <path d="M104,186 Q140,234 176,186" fill="none" stroke="#FFD93D" stroke-width="11" stroke-linecap="round"/>
+          <path d="M104,186 Q140,234 176,186" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-dasharray="6 6"/>`;
+        accessory = isApology ? '' : `<path d="M114,136 Q140,126 166,136" fill="none" stroke="#1A1A2E" stroke-width="7" stroke-linecap="round"/>`;
+        break;
+
+      case 'karen':
+        hairBack = `<circle cx="140" cy="38" r="24" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5"/>
+          <line x1="106" y1="34" x2="174" y2="40" stroke="#FF4757" stroke-width="5" stroke-linecap="round"/>`;
+        hairFront = `<path d="M76,104 C76,52 108,44 140,44 C172,44 204,52 204,104 L140,72 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>`;
+        outfit = `<path d="M56,265 C62,196 92,182 140,182 C188,182 218,196 224,265 Z" fill="#6D597A" stroke="#1A1A2E" stroke-width="5"/>
+          <polygon points="112,182 140,218 168,182" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="4"/>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(-34 -20) rotate(-32 140 112)' : isShocked ? 'translate(0 8)' : ''}">
+          <polygon points="84,102 130,108 122,124 92,122" fill="rgba(255,255,255,0.55)" stroke="#1A1A2E" stroke-width="4"/>
+          <polygon points="196,102 150,108 158,124 188,122" fill="rgba(255,255,255,0.55)" stroke="#1A1A2E" stroke-width="4"/>
+          <line x1="130" y1="112" x2="150" y2="112" stroke="#1A1A2E" stroke-width="4"/>
+        </g>`;
+        break;
+
+      case 'grandma':
+        hairBack = `<g fill="#CED4DA" stroke="#1A1A2E" stroke-width="4.5">
+          <circle cx="72" cy="88" r="24"/><circle cx="208" cy="88" r="24"/>
+          <circle cx="90" cy="58" r="24"/><circle cx="190" cy="58" r="24"/>
+          <circle cx="122" cy="48" r="24"/><circle cx="158" cy="48" r="24"/>
+        </g>`;
+        hairFront = `<path d="M84,96 Q112,72 140,84 Q168,72 196,96 Q172,62 140,64 Q108,62 84,96 Z" fill="#DEE2E6" stroke="#1A1A2E" stroke-width="4"/>`;
+        outfit = `<path d="M56,265 C62,196 92,182 140,182 C188,182 218,196 224,265 Z" fill="#B56576" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="98" cy="218" r="7" fill="#FFD166"/><circle cx="178" cy="214" r="7" fill="#FFD166"/>
+          <circle cx="140" cy="236" r="8" fill="#FFE5EC"/>
+          <g fill="#2EC4B6" stroke="#1A1A2E" stroke-width="2.5">
+            <circle cx="116" cy="194" r="6"/><circle cx="132" cy="199" r="6"/><circle cx="148" cy="199" r="6"/><circle cx="164" cy="194" r="6"/>
+          </g>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(26 -18) rotate(24 140 112)' : ''}">
+          <circle cx="110" cy="116" r="16" fill="rgba(255,255,255,0.4)" stroke="#8C5A32" stroke-width="3.5"/>
+          <circle cx="170" cy="116" r="16" fill="rgba(255,255,255,0.4)" stroke="#8C5A32" stroke-width="3.5"/>
+          <line x1="126" y1="116" x2="154" y2="116" stroke="#8C5A32" stroke-width="3.5"/>
+        </g>`;
+        break;
+
+      case 'influencer':
+        hairBack = `<path d="M54,230 C44,132 62,48 140,44 C218,48 236,132 226,230 Z" fill="#FFD166" stroke="#1A1A2E" stroke-width="5"/>`;
+        hairFront = `<path d="M74,108 C82,56 126,52 142,76 C160,52 198,58 206,108 C184,78 160,76 142,88 C122,74 96,80 74,108 Z" fill="#FFD166" stroke="#1A1A2E" stroke-width="4.5"/>`;
+        outfit = `<path d="M62,265 C68,200 94,186 140,186 C186,186 212,200 218,265 Z" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="5"/>
+          <path d="M98,194 Q140,216 182,194" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>`;
+        accessory = `<circle cx="72" cy="144" r="14" fill="none" stroke="#FFD93D" stroke-width="5"/>
+          <circle cx="208" cy="144" r="14" fill="none" stroke="#FFD93D" stroke-width="5"/>`;
+        break;
+
+      case 'lawyer':
+        hairFront = `<path d="M76,106 C72,56 108,42 156,48 C194,54 208,74 202,106 C184,78 158,70 112,78 C94,82 84,92 76,106 Z" fill="#1D3557" stroke="#1A1A2E" stroke-width="4.5"/>`;
+        outfit = `<path d="M48,265 C54,194 86,180 140,180 C194,180 226,194 232,265 Z" fill="#1D3557" stroke="#1A1A2E" stroke-width="5"/>
+          <polygon points="116,180 140,224 164,180" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
+          <polygon points="134,190 146,190 148,236 140,248 132,236" fill="#E63946" stroke="#1A1A2E" stroke-width="3.5"/>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(-28 -18) rotate(-25 140 112)' : ''}">
+          <rect x="88" y="102" width="42" height="20" rx="3" fill="rgba(255,255,255,0.45)" stroke="#FFD93D" stroke-width="3.5"/>
+          <rect x="150" y="102" width="42" height="20" rx="3" fill="rgba(255,255,255,0.45)" stroke="#FFD93D" stroke-width="3.5"/>
+          <line x1="130" y1="112" x2="150" y2="112" stroke="#FFD93D" stroke-width="3.5"/>
+        </g>`;
+        break;
+
+      case 'gangster':
+        hairFront = `<path d="M80,96 C80,54 108,46 140,46 C172,46 200,54 200,96 L188,76 L92,76 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4.5"/>`;
+        outfit = `<path d="M46,265 C52,192 86,180 140,180 C194,180 228,192 234,265 Z" fill="#2A9D8F" stroke="#1A1A2E" stroke-width="5"/>
+          <polygon points="110,180 140,236 170,180" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4"/>
+          <path d="M124,200 L140,214 L156,200 M132,216 L148,224" fill="none" stroke="#1A1A2E" stroke-width="3.5"/>
+          <circle cx="84" cy="222" r="10" fill="#E9C46A"/><circle cx="196" cy="220" r="10" fill="#E76F51"/>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(36 -24) rotate(32 140 112)' : ''}">
+          <polygon points="82,102 132,106 126,124 88,122" fill="#1A1A2E" stroke="#FFFFFF" stroke-width="3"/>
+          <polygon points="198,102 148,106 154,124 192,122" fill="#1A1A2E" stroke="#FFFFFF" stroke-width="3"/>
+          <line x1="132" y1="110" x2="148" y2="110" stroke="#1A1A2E" stroke-width="4"/>
+        </g>`;
+        break;
+
+      case 'tigerdad':
+      default:
+        hairFront = `<path d="M76,104 C74,56 106,42 140,44 C174,42 206,56 204,104 L188,82 L166,90 L140,76 L114,90 L92,82 Z" fill="#343A40" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>`;
+        outfit = `<path d="M52,265 C58,194 90,180 140,180 C190,180 222,194 228,265 Z" fill="#4EA8DE" stroke="#1A1A2E" stroke-width="5"/>
+          <line x1="90" y1="190" x2="90" y2="262" stroke="#1D3557" stroke-width="3"/>
+          <line x1="190" y1="190" x2="190" y2="262" stroke="#1D3557" stroke-width="3"/>
+          <line x1="60" y1="226" x2="220" y2="226" stroke="#1D3557" stroke-width="3"/>
+          <path d="M116,182 L140,224 L164,182" fill="none" stroke="#FF4757" stroke-width="5"/>
+          <rect x="126" y="220" width="28" height="32" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>`;
+        accessory = isApology ? '' : `<g transform="${isSlapped ? 'translate(22 -22) rotate(28 140 112)' : ''}">
+          <rect x="86" y="100" width="44" height="24" rx="5" fill="rgba(255,255,255,0.45)" stroke="#1A1A2E" stroke-width="5.5"/>
+          <rect x="150" y="100" width="44" height="24" rx="5" fill="rgba(255,255,255,0.45)" stroke="#1A1A2E" stroke-width="5.5"/>
+          <line x1="130" y1="112" x2="150" y2="112" stroke="#1A1A2E" stroke-width="5"/>
+        </g>`;
+        break;
     }
+
+    return { hairBack, hairFront, outfit, accessory };
+  }
+
+  function getBossSVG(bossId, mood = 'arrogant', slapCount = 0) {
+    const isSlapped = mood === 'slapped';
+    const isShocked = mood === 'shocked';
+    const swellScale = Math.min(1.5, 1 + slapCount * 0.06);
+    const { hairBack, hairFront, outfit, accessory } = getBossOutfitAndHair(bossId, isSlapped, isShocked, false);
 
     // Facial Expressions
     let faceExpr = '';
@@ -682,13 +754,15 @@
       skinColor = '#FFD6B0'
     } = config;
 
-    // Injury-Specific Hilarious Props!
+    // Injury-Specific Hilarious Props (Clean! ZERO poop-shaped stacked bumps!)
     let topProp = `
-      <!-- Towering Triple Red Swollen Bumps! -->
-      <ellipse cx="120" cy="54" rx="24" ry="15" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>
-      <ellipse cx="120" cy="39" rx="17" ry="12" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>
-      <ellipse cx="120" cy="27" rx="10" ry="8" fill="#FF8FA3" stroke="#1A1A2E" stroke-width="3"/>
-      <circle cx="142" cy="18" r="5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>`;
+      <!-- Clean Forehead Bandage & Comic Dizzy Stars (NO stacked poop bumps!) -->
+      <g transform="translate(120 74) rotate(-6)">
+        <rect x="-20" y="-7" width="40" height="14" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+        <rect x="-7" y="-7" width="14" height="14" fill="#FFE5EC" stroke="#1A1A2E" stroke-width="2"/>
+      </g>
+      <text x="58" y="42" font-size="20">💫</text>
+      <text x="164" y="44" font-size="18">💧</text>`;
 
     let cheekExtra = '';
 
@@ -723,24 +797,23 @@
           <line x1="12" y1="-10" x2="12" y2="10" stroke="#FFFFFF" stroke-width="3"/>
         </g>`;
     } else if (injuryType === 'chairlaunch') {
-      // 彈射出教室：頭上插滿樹枝與樹葉！
+      // 彈射撞黑板：頭上沾滿白粉筆灰與黑板碎屑＋額頭紗布！
       topProp = `
-        <path d="M96,54 L76,18 M142,54 L166,20" stroke="#7F4F24" stroke-width="6" stroke-linecap="round"/>
-        <ellipse cx="72" cy="18" rx="14" ry="8" transform="rotate(-24 72 18)" fill="#52B788" stroke="#1A1A2E" stroke-width="3"/>
-        <ellipse cx="168" cy="20" rx="14" ry="8" transform="rotate(24 168 20)" fill="#52B788" stroke="#1A1A2E" stroke-width="3"/>
-        <ellipse cx="120" cy="48" rx="20" ry="13" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>`;
+        <g transform="translate(120 74) rotate(5)">
+          <rect x="-20" y="-7" width="40" height="14" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+        </g>
+        <rect x="74" y="34" width="16" height="8" rx="2" transform="rotate(-24 74 34)" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <rect x="154" y="32" width="16" height="8" rx="2" transform="rotate(28 154 32)" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>`;
     } else if (injuryType === 'maprun') {
       // 畫地圖罰跑：背後插終點旗＋喘到吐舌頭！
       topProp = `
         <line x1="176" y1="22" x2="176" y2="112" stroke="#1A1A2E" stroke-width="5"/>
-        <polygon points="176,22 212,34 176,48" fill="#FF4757" stroke="#1A1A2E" stroke-width="3.5"/>
-        <ellipse cx="120" cy="52" rx="22" ry="13" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>`;
+        <polygon points="176,22 212,34 176,48" fill="#FF4757" stroke="#1A1A2E" stroke-width="3.5"/>`;
       cheekExtra = `<path d="M126,154 C126,174 146,174 146,152 Z" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>`;
     } else if (injuryType === 'globespin') {
       topProp = `
         <circle cx="120" cy="30" r="18" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="4"/>
-        <path d="M112,22 Q124,24 120,38 Z" fill="#52B788"/>
-        <ellipse cx="120" cy="54" rx="18" ry="10" fill="#FF4757" stroke="#1A1A2E" stroke-width="3.5"/>`;
+        <path d="M112,22 Q124,24 120,38 Z" fill="#52B788"/>`;
     } else if (injuryType === 'eraser') {
       cheekExtra = `<ellipse cx="120" cy="120" rx="48" ry="42" fill="#FFFFFF" opacity="0.58"/>`;
     } else if (injuryType === 'slapstudent') {
@@ -805,43 +878,14 @@
   }
 
   function getApologizingBossSVG(bossId = 'auntie', isUltraBattered = false) {
-    let hairBack = '';
-    let hairFront = '';
-    let outfit = '';
-
-    if (bossId === 'auntie') {
-      hairBack = `
-        <g transform="rotate(8 140 90)">
-          <circle cx="72" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="208" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-          <circle cx="140" cy="52" r="34" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-        </g>`;
-      hairFront = `<path d="M84,96 C98,70 132,68 148,76 C166,66 188,74 196,96 C176,82 156,82 140,88 C120,80 98,84 84,96 Z"
-        fill="#5A2A27" stroke="#1A1A2E" stroke-width="4.5"/>`;
-      outfit = `
-        <path d="M60,250 C66,192 94,178 140,178 C186,178 214,192 220,250 Z" fill="#F4A261" stroke="#1A1A2E" stroke-width="5"/>
-        <circle cx="96" cy="212" r="7" fill="#6C3B1F"/><circle cx="182" cy="212" r="7" fill="#6C3B1F"/>`;
-    } else if (bossId === 'tycoon') {
-      hairFront = `
-        <path d="M82,102 C80,68 102,58 112,74 C102,78 92,86 90,104 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
-        <path d="M198,102 C200,68 178,58 168,74 C178,78 188,86 190,104 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
-        <!-- Messy flying comb-over! -->
-        <path d="M114,62 Q154,32 192,56" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>`;
-      outfit = `
-        <path d="M52,250 C58,190 90,178 140,178 C190,178 222,190 228,250 Z" fill="#D62828" stroke="#1A1A2E" stroke-width="5"/>
-        <path d="M108,184 Q140,222 172,184" fill="none" stroke="#FFD93D" stroke-width="9" stroke-linecap="round"/>`;
-    } else {
-      hairBack = `<circle cx="146" cy="40" r="22" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5"/>`;
-      hairFront = `<path d="M80,104 C80,56 110,48 140,48 C170,48 200,56 200,104 L140,74 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>`;
-      outfit = `<path d="M60,250 C66,192 94,178 140,178 C186,178 214,192 220,250 Z" fill="#6D597A" stroke="#1A1A2E" stroke-width="5"/>`;
-    }
+    const { hairBack, hairFront, outfit } = getBossOutfitAndHair(bossId, false, false, true);
 
     const dragRopeExtra = isUltraBattered
       ? `
         <!-- Rope Loops & Broken Chair Splinters from Campus Drag! -->
         <path d="M74,210 Q140,226 206,210 M68,232 Q140,248 212,232" fill="none" stroke="#D4A373" stroke-width="9" stroke-linecap="round"/>
         <path d="M74,210 Q140,226 206,210 M68,232 Q140,248 212,232" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-dasharray="6 6"/>
-        <rect x="192" y="42" width="12" height="44" rx="3" transform="rotate(28 192 42)" fill="#C68B59" stroke="#1A1A2E" stroke-width="3.5"/>
+        <rect x="192" y="46" width="12" height="44" rx="3" transform="rotate(28 192 46)" fill="#C68B59" stroke="#1A1A2E" stroke-width="3.5"/>
         <ellipse cx="86" cy="146" rx="14" ry="8" fill="#A47148" opacity="0.55"/>`
       : '';
 
@@ -860,10 +904,11 @@
         <path d="M78,118 C78,76 106,58 140,58 C174,58 202,76 202,118 C212,144 202,178 172,178 C158,182 122,182 108,178 C78,178 68,144 78,118 Z"
           fill="#FFD1A9" stroke="#1A1A2E" stroke-width="5"/>
         ${hairFront}
-        <!-- Towering Triple Swollen Bumps on Forehead -->
-        <ellipse cx="140" cy="54" rx="26" ry="14" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>
-        <ellipse cx="140" cy="39" rx="18" ry="11" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>
-        <ellipse cx="140" cy="27" rx="11" ry="8" fill="#FF8FA3" stroke="#1A1A2E" stroke-width="3"/>
+        <!-- Clean Forehead Bandage (ZERO poop-shaped bumps!) -->
+        <g transform="translate(140 82) rotate(-5)">
+          <rect x="-24" y="-7" width="48" height="14" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+          <rect x="-8" y="-7" width="16" height="14" fill="#FFE5EC" stroke="#1A1A2E" stroke-width="2"/>
+        </g>
         <!-- HUGE PURPLE-BLACK SWOLLEN PANDA EYES! -->
         <ellipse cx="108" cy="118" rx="25" ry="18" fill="#4A154B" opacity="0.88"/>
         <ellipse cx="172" cy="120" rx="25" ry="18" fill="#5A189A" opacity="0.86"/>
@@ -906,6 +951,7 @@
     getStudentSVG,
     getBossSVG,
     getPalmMarkSVG,
+    getTeacherKickSVG,
     getApologizingStudentSVG,
     getApologizingBossSVG
   };
