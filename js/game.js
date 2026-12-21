@@ -231,6 +231,8 @@
         let topPct = isLeft ? 32 : 44;
         if (mode === 'slap') {
           topPct = isLeft ? 22 : 66;
+        } else if (mode === 'victory') {
+          topPct = isLeft ? 19 : 23;
         } else if (mode === 'roast') {
           topPct = isLeft ? 34 : 44;
         }
@@ -450,140 +452,31 @@
     // ==================== BRAT PUNISHMENTS ====================
     if (action === 'special' && ev.special) {
       const sp = ev.special;
+      const runner = Game.minigames && Game.minigames.SUBJECT_MINIGAMES && Game.minigames.SUBJECT_MINIGAMES[sp.id];
 
-      // Interactive Mini-game 1: Angry Birds Chair Launch!
-      if (sp.id === 'chairlaunch') {
+      if (runner) {
         Game.audio.playClick();
-        Game.minigames.startChairLaunchGame(ev, (res) => {
-          triggerFlash('white');
+        runner(ev, (res) => {
+          triggerFlash(sp.id === 'shoeslap' ? 'red' : 'white');
           triggerShake('lg');
-          spawnSparkles(['🪑', '🌿', '💥']);
-          finishBratResolution(
-            ev,
-            'chairlaunch',
-            `${sp.reply}（整張椅子飛出窗外 ${res.distance} 公尺墜落樹叢！）`,
-            'bonked',
-            'anim-hit',
-            sp.sfxWord,
-            '#FFD93D'
-          );
+          if (sp.id === 'shoeslap') state.stats.slaps += 6;
+          spawnSparkles([sp.icon, '💥', '⭐']);
+          const defaultMoodMap = {
+            chairlaunch: 'bonked',
+            maprun: 'roasted',
+            electroshock: 'zapped',
+            recorderbonk: 'recorderbonk',
+            setsquare: 'setsquare',
+            globespin: 'globespin',
+            shoeslap: 'shoeslap',
+            flagpole: 'flagpole',
+            ecopond: 'ecopond'
+          };
+          const mood = sp.avatarMood || defaultMoodMap[sp.id] || 'bonked';
+          const anim = sp.animClass || (sp.id === 'shoeslap' ? 'anim-slapped' : 'anim-hit');
+          const detailText = res && res.summary ? `${sp.reply}（${res.summary}）` : sp.reply;
+          finishBratResolution(ev, sp.id, detailText, mood, anim, sp.sfxWord, sp.popupColor || '#FFD93D');
         });
-        return;
-      }
-
-      // Interactive Mini-game 2: PE Campus Map Draw-Route Run!
-      if (sp.id === 'maprun') {
-        Game.audio.playClick();
-        Game.minigames.startMapRunGame(ev, (res) => {
-          triggerFlash('white');
-          triggerShake('sm');
-          spawnSparkles(['💦', '🏁', '🏃']);
-          finishBratResolution(
-            ev,
-            'maprun',
-            `${sp.reply}（全校狂奔 ${res.meters} 公尺直接趴地吐舌頭！）`,
-            'roasted',
-            'anim-roast',
-            sp.sfxWord,
-            '#72EFDD'
-          );
-        });
-        return;
-      }
-
-      // Natural Science: High-Voltage Cartoon Electric Shock!
-      if (sp.id === 'electroshock') {
-        Game.audio.playZap();
-        triggerFlash('white');
-        triggerShake('lg');
-        const bolts = document.createElement('div');
-        bolts.className = 'fx-lightning-bolts';
-        el['projectile-layer'].appendChild(bolts);
-        el['student-avatar'].className = 'character-sprite anim-zapped';
-        el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, 'zapped_xray');
-        spawnPopupText('⚡ 滋滋滋滋！！', 50, 34, '#72EFDD', 38);
-
-        setTimeout(() => {
-          bolts.remove();
-          triggerFlash('gold');
-          spawnSparkles(['⚡', '💨', '💥']);
-          finishBratResolution(ev, 'electroshock', sp.reply, 'zapped', 'anim-hit', sp.sfxWord, '#FFD93D');
-        }, 560);
-        return;
-      }
-
-      // Music: Soprano Recorder Head Bonk!
-      if (sp.id === 'recorderbonk') {
-        Game.audio.playRecorderBonk();
-        setTimeout(() => {
-          triggerFlash('white');
-          triggerShake('lg');
-          spawnSparkles(['🎵', '💫', '💥']);
-          finishBratResolution(ev, 'recorderbonk', sp.reply, 'recorderbonk', 'anim-hit', sp.sfxWord, '#FF9EBB');
-        }, 160);
-        return;
-      }
-
-      // Math: Giant Wooden Set Square Slam!
-      if (sp.id === 'setsquare') {
-        Game.audio.playCrash();
-        triggerFlash('white');
-        triggerShake('lg');
-        spawnSparkles(['📐', '💥', '⭐']);
-        finishBratResolution(ev, 'setsquare', sp.reply, 'setsquare', 'anim-hit', sp.sfxWord, '#FFD93D');
-        return;
-      }
-
-      // Social Studies: Supersonic Globe Spin!
-      if (sp.id === 'globespin') {
-        Game.audio.playSpinWhirl();
-        triggerFlash('white');
-        triggerShake('sm');
-        spawnSparkles(['🌍', '💫', '🌀']);
-        finishBratResolution(ev, 'globespin', sp.reply, 'globespin', 'anim-spin', sp.sfxWord, '#72EFDD');
-        return;
-      }
-
-      // Recess: Slap Brat Back With Their Own Sneaker!
-      if (sp.id === 'shoeslap') {
-        state.stats.slaps++;
-        Game.audio.playSlap(7);
-        triggerFlash('red');
-        triggerShake('lg');
-        const arc = document.createElement('div');
-        arc.className = 'fx-slap-arc';
-        el['projectile-layer'].appendChild(arc);
-        spawnSparkles(['👟', '💥', '⭐']);
-        finishBratResolution(ev, 'shoeslap', sp.reply, 'shoeslap', 'anim-slapped', sp.sfxWord, '#FF4757');
-        return;
-      }
-
-      // Crossing Guard: Yellow Flagpole Bonk!
-      if (sp.id === 'flagpole') {
-        Game.audio.playBucket();
-        triggerFlash('gold');
-        triggerShake('lg');
-        spawnSparkles(['🚩', '💥', '⭐']);
-        finishBratResolution(ev, 'flagpole', sp.reply, 'flagpole', 'anim-hit', sp.sfxWord, '#FFD93D');
-        return;
-      }
-
-      // Corridor Running: Spartan Kick Into Ecological Pond!
-      if (sp.id === 'ecopond') {
-        Game.audio.playSplashKick();
-        const shoe = document.createElement('div');
-        shoe.className = 'fx-kick-shoe';
-        shoe.textContent = '🦶';
-        el['projectile-layer'].appendChild(shoe);
-        setTimeout(() => {
-          const splash = document.createElement('div');
-          splash.className = 'fx-water-splash';
-          el['projectile-layer'].appendChild(splash);
-          triggerFlash('white');
-          triggerShake('lg');
-          spawnSparkles(['💦', '🐸', '🌿']);
-          finishBratResolution(ev, 'ecopond', sp.reply, 'ecopond', 'anim-bucket', sp.sfxWord, '#4CC9F0');
-        }, 210);
         return;
       }
     }
@@ -1048,8 +941,9 @@
     el['boss-avatar'].classList.remove('slap-left', 'slap-right');
     el['boss-avatar'].classList.add('boss-ko-fly');
 
+    clearComicReactions();
     spawnPopupText(didDrag ? '🏆 校園拖行大成功！！' : '🌟 轟出校門！！', 50, 36, '#FFD93D', 38);
-    spawnComicReaction('slap', 1, 'slap');
+    spawnComicReaction('slap', 1, 'victory');
 
     state.stats.bosses++;
     state.lastDefeatedBoss = state.activeBoss;
@@ -1376,6 +1270,29 @@
     global.addEventListener('resize', () => {
       if (state.bossPhase === 'slap') resizeSlapCanvas();
     });
+
+    // Expose read-only inspection API for automated E2E tests
+    Game.testAPI = {
+      getState: () => ({
+        bossPhase: state.bossPhase,
+        slapCount: state.slapCount,
+        slapDuration: SLAP_DURATION_SEC,
+        slapGoal: SLAP_DRAG_GOAL,
+        currentEventId: state.currentEvent ? state.currentEvent.id : null,
+        lastPunishedInjury: state.lastPunishedInjury,
+        lastBossWasDragged: state.lastBossWasDragged,
+        stats: { ...state.stats }
+      }),
+      triggerBossNow: () => triggerBossIntro(),
+      loadBratById: (id) => {
+        const ev = Game.data.BRAT_EVENTS.find((b) => b.id === id);
+        if (ev) {
+          showScreen('screen-classroom');
+          loadStudentEvent(ev);
+        }
+      },
+      finishSlapEarlyForTest: () => finishSlapPhase()
+    };
   }
 
   if (document.readyState === 'loading') {

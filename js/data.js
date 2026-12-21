@@ -57,9 +57,12 @@
       special: {
         id: 'electroshock',
         icon: '⚡',
-        title: '高壓放電電爆他',
-        desc: '十萬伏特電出爆炸頭',
-        isMinigame: false,
+        title: '高壓放電小遊戲',
+        desc: '長按狂點衝爆十萬伏特',
+        isMinigame: true,
+        avatarMood: 'zapped',
+        animClass: 'anim-hit',
+        popupColor: '#FFD93D',
         reply: '「這麼愛玩電線？老師親自開啟十萬伏特高壓教學，直接幫你免費燙一顆冒煙爆炸頭！」',
         sfxWord: '滋滋滋！！十萬伏特！'
       },
@@ -77,9 +80,12 @@
       special: {
         id: 'recorderbonk',
         icon: '🎵',
-        title: '拿直笛直接敲頭',
-        desc: '物理校正你的音準',
-        isMinigame: false,
+        title: '直笛連敲頭小遊戲',
+        desc: '瞄準閃躲屁孩連敲 5 下',
+        isMinigame: true,
+        avatarMood: 'recorderbonk',
+        animClass: 'anim-hit',
+        popupColor: '#FF9EBB',
         reply: '「吹成這樣簡直謀殺全班耳膜！老師拿你這支直笛直接幫你敲醒絕對音感！咚！！」',
         sfxWord: '咚！！音準校正！'
       },
@@ -97,9 +103,12 @@
       special: {
         id: 'setsquare',
         icon: '📐',
-        title: '巨型三角板鎮壓',
-        desc: '90度直角從天而降',
-        isMinigame: false,
+        title: '三角板瞄準重砸',
+        desc: '抓準 90° 正中砸下 3 次',
+        isMinigame: true,
+        avatarMood: 'setsquare',
+        animClass: 'anim-hit',
+        popupColor: '#FFD93D',
         reply: '「不認識直角是吧？吃我一記黑板專用巨無霸木製大三角板，讓你親自感受 90 度的重量！」',
         sfxWord: '90° 正義鎮壓！'
       },
@@ -117,10 +126,13 @@
       special: {
         id: 'globespin',
         icon: '🌍',
-        title: '巨型地球儀轉到暈',
-        desc: '免費光速環遊世界',
-        isMinigame: false,
-        reply: '「這麼不尊重地理？老師用巨型地球儀帶你一秒自轉八百圈，免費環遊世界轉到吐！」',
+        title: '狂轉地球儀小遊戲',
+        desc: '手指狂滑飆破 10,000 轉',
+        isMinigame: true,
+        avatarMood: 'globespin',
+        animClass: 'anim-spin',
+        popupColor: '#72EFDD',
+        reply: '「這麼不尊重地理？老師用巨型地球儀帶你一秒自轉一萬圈，免費環遊世界轉到吐！」',
         sfxWord: '光速自轉！！'
       },
       apology: '「嘔…老師對不起…世界還在轉…我再也不亂塗地圖跟國旗了嗚嗚…」'
@@ -137,9 +149,12 @@
       special: {
         id: 'shoeslap',
         icon: '👟',
-        title: '拿他的鞋反搧耳光',
-        desc: '免費送臉頰鞋底印',
-        isMinigame: false,
+        title: '球鞋狂搧耳光',
+        desc: '左右滑動印滿 6 個鞋印',
+        isMinigame: true,
+        avatarMood: 'shoeslap',
+        animClass: 'anim-slapped',
+        popupColor: '#FF4757',
         reply: '「這麼愛玩鞋子是吧？我直接脫下你自己的臭球鞋反搧你臉上，免費印上頂級鞋底紋身！啪！」',
         sfxWord: '鞋底正中！！啪！'
       },
@@ -157,9 +172,12 @@
       special: {
         id: 'flagpole',
         icon: '🚩',
-        title: '導護旗桿直接打頭',
-        desc: '交通安全物理宣導',
-        isMinigame: false,
+        title: '導護旗桿攔截打頭',
+        desc: '斑馬線抓準時機揮桿 3 次',
+        isMinigame: true,
+        avatarMood: 'flagpole',
+        animClass: 'anim-hit',
+        popupColor: '#FFD93D',
         reply: '「敢無視導護老師硬闖紅燈？吃我一記亮黃色導護旗桿直劈天靈蓋！咚！！馬上給我立正停好！」',
         sfxWord: '紅燈停！！咚！'
       },
@@ -177,9 +195,12 @@
       special: {
         id: 'ecopond',
         icon: '🐸',
-        title: '拎去踢下生態池',
-        desc: '一腳送去陪青蛙游泳',
-        isMinigame: false,
+        title: '蓄力踢下生態池',
+        desc: '抓準 MAX 飛腳踹進水池',
+        isMinigame: true,
+        avatarMood: 'ecopond',
+        animClass: 'anim-bucket',
+        popupColor: '#4CC9F0',
         reply: '「跑這麼快很熱對不對？老師親自拎你到生態池旁，一腳踹下去幫你降降溫，順便跟青蛙作伴！噗通！！」',
         sfxWord: '噗通！！落水啦！'
       },

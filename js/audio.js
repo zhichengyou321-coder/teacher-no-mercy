@@ -30,6 +30,7 @@
 
     vibrate(pattern) {
       if (this.muted) return;
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       if (navigator.vibrate) {
         try {
           navigator.vibrate(pattern);

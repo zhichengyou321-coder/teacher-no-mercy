@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>教室無雙 v3.0 自動化 E2E 互動測試器</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #141b24;
+      color: #f8fafc;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .panel {
+      flex: 1;
+      max-width: 580px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    h1 { font-size: 18px; margin: 0 0 8px; color: #ffd93d; }
+    #e2e-summary {
+      font-size: 16px;
+      font-weight: 900;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #334155;
+    }
+    #e2e-summary.pass { background: #14532d; color: #bbf7d0; }
+    #e2e-summary.fail { background: #7f1d1d; color: #fecaca; }
+    #log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    #log-list li {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #0f172a;
+      border-left: 4px solid #64748b;
+    }
+    #log-list li.pass { border-left-color: #22c55e; color: #dcfce7; }
+    #log-list li.fail { border-left-color: #ef4444; color: #fee2e2; }
+    iframe {
+      width: 390px;
+      height: 760px;
+      border: 4px solid #ffd93d;
+      border-radius: 22px;
+      background: #000;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="game-frame" src="../index.html?v=3.0"></iframe>
+  <div class="panel">
+    <h1>🧪 教室無雙 v3.0 端對端自動化互動測試</h1>
+    <div id="e2e-summary">⏳ 測試執行中…</div>
+    <ul id="log-list"></ul>
+  </div>
+
+  <script>
+    (function () {
+      const frame = document.getElementById('game-frame');
+      const summaryEl = document.getElementById('e2e-summary');
+      const logList = document.getElementById('log-list');
+      const results = [];
+      const runtimeErrors = [];
+
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function record(id, name, ok, detail = '') {
+        results.push({ id, name, ok, detail });
+        const li = document.createElement('li');
+        li.className = ok ? 'pass' : 'fail';
+        li.textContent = `${ok ? '✅' : '❌'} [${id}] ${name}${detail ? ' — ' + detail : ''}`;
+        logList.appendChild(li);
+      }
+
+      function dispatchPointer(win, el, type, x, y) {
+        const rect = el.getBoundingClientRect();
+        const evt = new win.PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          clientX: rect.left + x,
+          clientY: rect.top + y
+        });
+        el.dispatchEvent(evt);
+      }
+
+      async function dragOn(win, el, points, stepDelay = 22) {
+        dispatchPointer(win, el, 'pointerdown', points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) {
+          await wait(stepDelay);
+          dispatchPointer(win, el, 'pointermove', points[i][0], points[i][1]);
+        }
+        await wait(stepDelay);
+        const last = points[points.length - 1];
+        dispatchPointer(win, el, 'pointerup', last[0], last[1]);
+      }
+
+      async function waitUntil(fn, timeoutMs = 4500) {
+        const start = performance.now();
+        while (performance.now() - start < timeoutMs) {
+          if (fn()) return true;
+          await wait(50);
+        }
+        return false;
+      }
+
+      async function runAllTests() {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+
+        win.addEventListener('error', (e) => runtimeErrors.push(e.message || 'Unknown Error'));
+        win.addEventListener('unhandledrejection', (e) => runtimeErrors.push(String(e.reason)));
+
+        await wait(350);
+
+        // T01: Title & v3.0 & No Score/Danmaku
+        const hint = doc.querySelector('.title-hint')?.textContent || '';
+        const noScore = !doc.body.innerText.includes('紓壓爽度') && !doc.getElementById('danmaku-layer');
+        record('T01', '標題頁 v3.0 載入、無分數與彈幕', hint.includes('v3.0') && noScore, hint);
+
+        // T02: Start Game & Verify 4 Punish Buttons + Schedule Picker Button
+        doc.getElementById('btn-start-game').click();
+        await wait(200);
+        const hasScheduleBtn = !!doc.getElementById('btn-open-schedule');
+        const deckBtns = [...doc.querySelectorAll('#deck-punish .action-title')].map((n) => n.textContent.trim());
+        record(
+          'T02',
+          '進入教室確認四招配置與課表按鈕',
+          hasScheduleBtn && deckBtns[1] === '丟板擦' && deckBtns[2] === '搧耳光' && deckBtns[3] === '用腳踹',
+          deckBtns.join(' / ')
+        );
+
+        // T03: Schedule Picker Lists All 9 Subject/Campus Cards + Angel + Boss
+        doc.getElementById('btn-open-schedule').click();
+        await wait(150);
+        const schCount = doc.querySelectorAll('#schedule-grid .schedule-item-btn').length;
+        doc.getElementById('btn-close-schedule').click();
+        record('T03', '課表快選單完整收錄 9 大情境＋乖寶寶＋恐龍家長', schCount === 11, `共 ${schCount} 張卡片`);
+
+        const overlay = doc.getElementById('overlay-minigame');
+        const canvas = doc.getElementById('minigame-canvas');
+        const statPill = doc.getElementById('mg-stat-pill');
+        const skipBtn = doc.getElementById('btn-mg-skip');
+
+        // T04: 國語課 Angry Birds Chair Launch Interactive Drag!
+        win.Game.testAPI.loadBratById('subj_chinese_chair');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        const chairOpened = !overlay.classList.contains('hidden');
+        await dragOn(win, canvas, [[100, 260], [65, 290], [28, 315]], 35);
+        const chairLaunched = statPill.textContent.includes('發射') || statPill.textContent.includes('彈飛');
+        const chairFinished = await waitUntil(() => overlay.classList.contains('hidden'), 4200);
+        await wait(650);
+        const chairApologyVisible = !doc.getElementById('student-apology-corner').classList.contains('hidden');
+        record('T04', '國語課：手動往後拖曳彈射椅子出窗外', chairOpened && chairLaunched && chairFinished && chairApologyVisible, statPill.textContent);
+
+        // T05: 體育課 Finger Draw Campus Map Route Run!
+        win.Game.testAPI.loadBratById('subj_pe_run');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        await dragOn(win, canvas, [[50, 120], [160, 140], [270, 210], [190, 320], [80, 280], [240, 380]], 25);
+        const mapHasMeters = statPill.textContent.includes('公尺');
+        const mapDone = await waitUntil(() => overlay.classList.contains('hidden'), 4800);
+        record('T05', '體育課：手指畫校園地圖路線罰跑完整執行', mapHasMeters && mapDone, statPill.textContent);
+
+        // T06: 自然課 High-Voltage Hold/Tap Electroshock!
+        win.Game.testAPI.loadBratById('subj_science_zap');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        for (let k = 0; k < 12; k++) {
+          dispatchPointer(win, canvas, 'pointerdown', 180, 340);
+          await wait(30);
+          dispatchPointer(win, canvas, 'pointerup', 180, 340);
+        }
+        const zapDone = await waitUntil(() => overlay.classList.contains('hidden'), 2600);
+        record('T06', '自然課：高壓發電機連點蓄力衝爆 100,000V', zapDone, statPill.textContent);
+
+        // T07: 音樂課 Recorder Bonk Interactive Canvas
+        win.Game.testAPI.loadBratById('subj_music_recorder');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        const recOpen = !overlay.classList.contains('hidden') && statPill.textContent.includes('/ 5');
+        dispatchPointer(win, canvas, 'pointerdown', 180, 250);
+        await wait(80);
+        skipBtn.click();
+        await wait(120);
+        record('T07', '音樂課：直笛連敲閃躲屁孩互動小遊戲啟動', recOpen && overlay.classList.contains('hidden'), '目標 5 下');
+
+        // T08: 數學課 Swinging 90° Set Square Drop Interactive Canvas
+        win.Game.testAPI.loadBratById('subj_math_triangle');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        const mathOpen = !overlay.classList.contains('hidden') && statPill.textContent.includes('/ 3');
+        dispatchPointer(win, canvas, 'pointerdown', 180, 260);
+        await wait(120);
+        skipBtn.click();
+        await wait(120);
+        record('T08', '數學課：巨型三角板瞄準重砸互動小遊戲啟動', mathOpen && overlay.classList.contains('hidden'), '目標 3 次');
+
+        // T09: 社會課 Finger Spin Giant Globe > 10,000 RPM!
+        win.Game.testAPI.loadBratById('subj_social_globe');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        for (let s = 0; s < 14; s++) {
+          await dragOn(win, canvas, [[70, 250], [290, 250]], 12);
+        }
+        const globeDone = await waitUntil(() => overlay.classList.contains('hidden'), 2600);
+        record('T09', '社會課：手指狂滑巨型地球儀飆破 10,000 RPM', globeDone, statPill.textContent);
+
+        // T10: 下課偷藏鞋 Sneaker Slap 6 Swipes!
+        win.Game.testAPI.loadBratById('campus_hide_shoe');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        for (let s = 0; s < 7; s++) {
+          const fromX = s % 2 === 0 ? 70 : 290;
+          const toX = s % 2 === 0 ? 290 : 70;
+          await dragOn(win, canvas, [[fromX, 240], [toX, 240]], 18);
+          await wait(70);
+        }
+        const shoeDone = await waitUntil(() => overlay.classList.contains('hidden'), 2600);
+        record('T10', '下課偷藏鞋：拿學生球鞋左右狂滑賞滿 6 個鞋底印', shoeDone, statPill.textContent);
+
+        // T11: 上學導護 Flagpole Crosswalk Intercept Interactive Canvas
+        win.Game.testAPI.loadBratById('campus_crossing_guard');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(120);
+        const flagOpen = !overlay.classList.contains('hidden') && statPill.textContent.includes('/ 3');
+        dispatchPointer(win, canvas, 'pointerdown', 180, 260);
+        await wait(100);
+        skipBtn.click();
+        await wait(120);
+        record('T11', '上學導護：斑馬線揮旗桿攔截互動小遊戲啟動', flagOpen && overlay.classList.contains('hidden'), '目標攔截 3 次');
+
+        // T12: 走廊奔跑 Eco Pond Power-Gauge Kick!
+        win.Game.testAPI.loadBratById('campus_corridor_pond');
+        await wait(120);
+        doc.getElementById('btn-special-punish').click();
+        await wait(180);
+        dispatchPointer(win, canvas, 'pointerdown', 180, 260);
+        const pondDone = await waitUntil(() => overlay.classList.contains('hidden'), 3200);
+        await wait(650);
+        const pondFrogApology = doc.getElementById('student-apology-art').innerHTML.includes('#70E000');
+        record('T12', '走廊奔跑：蓄力飛腳踹下生態池＋頭頂青蛙道歉圖', pondDone && pondFrogApology, '青蛙荷葉已套用');
+
+        // T13: Universal Move (用腳踹)
+        win.Game.testAPI.loadBratById('subj_chinese_chair');
+        await wait(100);
+        doc.querySelector('[data-action="kickstudent"]').click();
+        await wait(250);
+        const kickedReply = doc.getElementById('teacher-reply-text').textContent.length > 5;
+        record('T13', '通用三招「用腳踹」正常觸發反擊演出', kickedReply);
+
+        // T14: Boss Battle 9s 15-Slap -> Unlock Campus Chair Drag Rampage -> Ultra-Battered Apology!
+        win.Game.testAPI.triggerBossNow();
+        await wait(150);
+        doc.getElementById('btn-enter-boss').click();
+        await wait(150);
+        // Round 1 & Round 2 Roasts
+        doc.querySelector('#boss-roast-options .roast-btn').click();
+        await wait(1620);
+        doc.querySelector('#boss-roast-options .roast-btn').click();
+        await wait(1620);
+        // Start 9-Second Slap Phase!
+        doc.getElementById('btn-start-slap').click();
+        await wait(120);
+        const bossState = win.Game.testAPI.getState();
+        const is9Sec15Goal = bossState.slapDuration === 9 && bossState.slapGoal === 15;
+        const bossArena = doc.getElementById('boss-arena');
+        // Execute 16 alternating real swipes to cross 15-slap unlock threshold!
+        for (let i = 0; i < 16; i++) {
+          const sx = i % 2 === 0 ? 70 : 290;
+          const ex = i % 2 === 0 ? 290 : 70;
+          await dragOn(win, bossArena, [[sx, 220], [ex, 220]], 12);
+          await wait(55);
+        }
+        const unlockedGold = doc.getElementById('slap-goal-pill').classList.contains('unlocked');
+        const slapCnt = win.Game.testAPI.getState().slapCount;
+        // Finish slap timer cleanly via test hook so test stays snappy
+        win.Game.testAPI.finishSlapEarlyForTest();
+        await wait(180);
+        const dragTriggerVisible = !doc.getElementById('boss-drag-trigger').classList.contains('hidden');
+        // Enter Phase 3: Campus Chair Drag Rampage!
+        doc.getElementById('btn-start-drag').click();
+        await wait(150);
+        const dragCanvasOpen = !overlay.classList.contains('hidden') && doc.getElementById('mg-title').textContent.includes('拖恐龍家長暴走');
+        // Whip the boss chair across campus walls & wild kids!
+        await dragOn(win, canvas, [[40, 80], [330, 120], [50, 380], [320, 400], [180, 220]], 45);
+        await wait(250);
+        skipBtn.click();
+        await wait(980);
+        const dragVictoryOk = !doc.getElementById('boss-victory-box').classList.contains('hidden') &&
+          !doc.getElementById('boss-victory-apologies').classList.contains('hidden') &&
+          doc.getElementById('boss-victory-text').textContent.includes('綁椅拖行校園');
+        record(
+          'T14',
+          '恐龍家長 9 秒 15 掌解鎖「綁椅子校園拖行暴走」完整流程',
+          is9Sec15Goal && unlockedGold && slapCnt >= 15 && dragTriggerVisible && dragCanvasOpen && dragVictoryOk,
+          `9秒/${slapCnt}掌/解鎖拖行暴走`
+        );
+
+        // T15: Ultra-Miserable Battered Apology SVG Audit & Zero Runtime Errors
+        const parentApologySvg = doc.getElementById('victory-parent-apology-art').innerHTML;
+        const studentApologySvg = doc.getElementById('victory-student-apology-art').innerHTML;
+        const hasPandaEyesAndWailing =
+          parentApologySvg.includes('#4A154B') &&
+          parentApologySvg.includes('#800F2F') &&
+          studentApologySvg.includes('#4A154B') &&
+          studentApologySvg.includes('#800F2F');
+        record(
+          'T15',
+          '鼻青臉腫痛哭土下座道歉圖驗證＋零執行錯誤',
+          hasPandaEyesAndWailing && runtimeErrors.length === 0,
+          runtimeErrors.length ? `Errors: ${runtimeErrors.join('; ')}` : '0 runtime errors'
+        );
+
+        const passCount = results.filter((r) => r.ok).length;
+        const allPass = passCount === results.length;
+        summaryEl.className = allPass ? 'pass' : 'fail';
+        summaryEl.textContent = allPass
+          ? `🎉 ALL ${passCount}/${results.length} E2E 互動測試全數通過！`
+          : `❌ 測試結果：${passCount}/${results.length} 通過`;
+        window.__E2E_RESULT__ = { allPass, passCount, total: results.length, results, runtimeErrors };
+      }
+
+      frame.addEventListener('load', () => {
+        runAllTests().catch((err) => {
+          runtimeErrors.push(err.message || String(err));
+          summaryEl.className = 'fail';
+          summaryEl.textContent = `❌ 測試器發生例外：${err.message}`;
+          window.__E2E_RESULT__ = { allPass: false, error: err.message, results, runtimeErrors };
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

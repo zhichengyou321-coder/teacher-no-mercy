@@ -768,33 +768,37 @@
           fill="${skinColor}" stroke="#1A1A2E" stroke-width="5"/>
         ${injuryType === 'electroshock' ? '' : getStudentHair(hairStyle, hairColor)}
         ${topProp}
-        <!-- BIG PURPLE PANDA BLACK EYES! -->
-        <ellipse cx="94" cy="114" rx="18" ry="14" fill="#6D597A" opacity="0.72"/>
-        <ellipse cx="146" cy="114" rx="18" ry="14" fill="#6D597A" opacity="0.72"/>
-        <!-- Crying Apologetic Brows & Teary Eyes -->
-        <path d="M80,98 Q94,90 106,100" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M160,98 Q146,90 134,100" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M84,114 Q94,122 104,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M136,114 Q146,122 156,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <!-- Tear Waterfalls -->
-        <path d="M86,122 L80,152 M154,122 L160,152" stroke="#4CC9F0" stroke-width="5.5" stroke-linecap="round"/>
-        <!-- Giant X-Shaped Bandage on Swollen Cheek -->
-        <g transform="translate(152 132) rotate(-18)">
-          <rect x="-15" y="-5.5" width="30" height="11" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
-          <rect x="-5.5" y="-15" width="11" height="30" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
+        <!-- BIG PURPLE-BLACK SWOLLEN PANDA EYES (ONE SWOLLEN SHUT!) -->
+        <ellipse cx="92" cy="113" rx="20" ry="15" fill="#4A154B" opacity="0.84"/>
+        <ellipse cx="148" cy="114" rx="21" ry="16" fill="#5A189A" opacity="0.82"/>
+        <!-- Extremely Pitiful Steep Crying Eyebrows -->
+        <path d="M74,104 Q88,88 106,94" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M166,104 Q152,88 134,94" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <!-- Squeezed Wailing > < Crying Eyes (Left Swollen Shut!) -->
+        <path d="M80,108 L102,115 L80,122" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M160,108 L138,115 L160,122" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Giant Gushing Waterfall Tears! -->
+        <path d="M82,122 Q74,148 72,172 M92,124 Q88,150 86,174" stroke="#4CC9F0" stroke-width="6" stroke-linecap="round"/>
+        <path d="M158,122 Q166,148 168,172 M148,124 Q152,150 154,174" stroke="#4CC9F0" stroke-width="6" stroke-linecap="round"/>
+        <!-- Lopsided Giant Swollen Red Pig-Cheek + X Gauze Bandage -->
+        <ellipse cx="78" cy="136" rx="20" ry="16" fill="#FF4757" opacity="0.62"/>
+        <g transform="translate(154 134) rotate(-18)">
+          <rect x="-16" y="-6" width="32" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
+          <rect x="-6" y="-16" width="12" height="32" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
         </g>
         ${cheekExtra}
-        <!-- Crying Mouth with Missing Front Tooth! -->
-        <path d="M102,144 Q120,136 138,144 C138,158 102,158 102,144 Z" fill="#9B2226" stroke="#1A1A2E" stroke-width="3.5"/>
-        <rect x="108" y="142" width="9" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
-        <rect x="125" y="142" width="9" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
-        <!-- Hilarious Snot Bubble! -->
-        <circle cx="127" cy="134" r="8" fill="#E0FBFC" stroke="#4CC9F0" stroke-width="2.5" opacity="0.9"/>
-        <circle cx="129" cy="131" r="2.5" fill="#FFFFFF"/>
-        <!-- Deep Polite Clasped Hands Bowing -->
-        <g transform="translate(120 176)">
-          <ellipse cx="-8" cy="4" rx="10" ry="18" transform="rotate(-12 -8 4)" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
-          <ellipse cx="8" cy="4" rx="10" ry="18" transform="rotate(12 8 4)" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
+        <!-- ULTRA-MISERABLE QUIVERING WAILING MOUTH (NO SMILE!) + Missing Front Tooth -->
+        <path d="M96,154 Q120,130 144,154 Q132,163 120,156 Q108,163 96,154 Z" fill="#800F2F" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="105" y="146" width="8" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <rect x="128" y="146" width="8" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <!-- Nosebleed Tissue Plug + Giant Dangling Snot Bubble! -->
+        <rect x="112" y="124" width="7" height="14" rx="3" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <circle cx="131" cy="133" r="9" fill="#E0FBFC" stroke="#4CC9F0" stroke-width="2.5" opacity="0.92"/>
+        <circle cx="134" cy="130" r="2.8" fill="#FFFFFF"/>
+        <!-- Prostrate Trembling Dogeza Hands Pressed Down -->
+        <g transform="translate(120 184)">
+          <ellipse cx="-26" cy="12" rx="18" ry="10" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
+          <ellipse cx="26" cy="12" rx="18" ry="10" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
         </g>
       </g>
     </svg>`;
@@ -860,35 +864,38 @@
         <ellipse cx="140" cy="54" rx="26" ry="14" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>
         <ellipse cx="140" cy="39" rx="18" ry="11" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>
         <ellipse cx="140" cy="27" rx="11" ry="8" fill="#FF8FA3" stroke="#1A1A2E" stroke-width="3"/>
-        <!-- Huge Purple Panda Black Eyes! -->
-        <ellipse cx="110" cy="120" rx="22" ry="16" fill="#6D597A" opacity="0.78"/>
-        <ellipse cx="170" cy="120" rx="22" ry="16" fill="#6D597A" opacity="0.78"/>
-        <!-- Humble Teary Closed Eyes -->
-        <path d="M94,102 Q110,92 124,104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M186,102 Q170,92 156,104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M98,120 Q110,130 122,120" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
-        <path d="M158,120 Q170,130 182,120" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
-        <!-- Waterfall Tears -->
-        <path d="M100,128 L94,162 M180,128 L186,162" stroke="#4CC9F0" stroke-width="6" stroke-linecap="round"/>
-        <!-- Huge Swollen Red Cheeks + X Bandages -->
-        <ellipse cx="96" cy="146" rx="20" ry="14" fill="#FF4757" opacity="0.55"/>
-        <ellipse cx="184" cy="146" rx="20" ry="14" fill="#FF4757" opacity="0.55"/>
-        <g transform="translate(182 142) rotate(18)">
-          <rect x="-18" y="-6" width="36" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
-          <rect x="-6" y="-18" width="12" height="36" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+        <!-- HUGE PURPLE-BLACK SWOLLEN PANDA EYES! -->
+        <ellipse cx="108" cy="118" rx="25" ry="18" fill="#4A154B" opacity="0.88"/>
+        <ellipse cx="172" cy="120" rx="25" ry="18" fill="#5A189A" opacity="0.86"/>
+        <!-- Steep Pitiful Wailing Eyebrows & Squeezed Crying Eyes -->
+        <path d="M86,106 Q104,88 124,96" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M194,106 Q176,88 156,96" fill="none" stroke="#1A1A2E" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M94,112 L120,120 L94,128" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M186,112 L160,120 L186,128" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Giant Gushing Waterfall Tears -->
+        <path d="M96,128 Q86,158 84,186 M108,130 Q102,158 100,186" stroke="#4CC9F0" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M184,128 Q194,158 196,186 M172,130 Q178,158 180,186" stroke="#4CC9F0" stroke-width="6.5" stroke-linecap="round"/>
+        <!-- Huge Swollen Crimson Pig-Cheeks + X Bandages -->
+        <ellipse cx="94" cy="148" rx="24" ry="16" fill="#FF4757" opacity="0.68"/>
+        <ellipse cx="186" cy="148" rx="24" ry="16" fill="#FF4757" opacity="0.68"/>
+        <g transform="translate(184 144) rotate(18)">
+          <rect x="-19" y="-6.5" width="38" height="13" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+          <rect x="-6.5" y="-19" width="13" height="38" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
         </g>
-        <g transform="translate(96 144) rotate(-20)">
-          <rect x="-16" y="-6" width="32" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+        <g transform="translate(94 146) rotate(-20)">
+          <rect x="-17" y="-6" width="34" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+          <rect x="-6" y="-17" width="12" height="34" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
         </g>
-        <!-- Missing-Tooth Crying Apology Mouth + Tissue Nose Plug! -->
-        <rect x="132" y="130" width="8" height="16" rx="4" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
-        <path d="M116,156 Q140,146 164,156 C164,174 116,174 116,156 Z" fill="#9B2226" stroke="#1A1A2E" stroke-width="4"/>
-        <rect x="124" y="154" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
-        <rect x="148" y="154" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
-        <!-- Deep Polite Clasped Hands Bowing -->
-        <g transform="translate(140 204)">
-          <ellipse cx="-11" cy="6" rx="13" ry="21" transform="rotate(-14 -11 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
-          <ellipse cx="11" cy="6" rx="13" ry="21" transform="rotate(14 11 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Tissue Nose Plug + Giant Snot Bubble + WAILING CRYING MOUTH (NO SMILE!) -->
+        <rect x="130" y="128" width="9" height="18" rx="4" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <circle cx="151" cy="142" r="9" fill="#E0FBFC" stroke="#4CC9F0" stroke-width="2.5" opacity="0.92"/>
+        <path d="M110,168 Q140,140 170,168 Q154,180 140,171 Q126,180 110,168 Z" fill="#800F2F" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="122" y="159" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <rect x="150" y="159" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <!-- Groveling Dogeza Hands Pressed Flat on Floor -->
+        <g transform="translate(140 212)">
+          <ellipse cx="-32" cy="14" rx="22" ry="12" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+          <ellipse cx="32" cy="14" rx="22" ry="12" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
         </g>
       </g>
     </svg>`;
