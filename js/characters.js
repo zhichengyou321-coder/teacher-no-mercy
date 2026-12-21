@@ -185,6 +185,178 @@
       `;
     }
 
+    if (mood === 'zapped_xray') {
+      // 自然課觸電瞬間：卡通 X 光骷髏頭閃爍！
+      return `
+        <ellipse cx="120" cy="110" rx="56" ry="54" fill="#1A1A2E" stroke="#72EFDD" stroke-width="5"/>
+        <!-- Cartoon Glowing Skull -->
+        <ellipse cx="120" cy="106" rx="34" ry="30" fill="#E0FBFC" stroke="#1A1A2E" stroke-width="3"/>
+        <rect x="104" y="128" width="32" height="16" rx="5" fill="#E0FBFC" stroke="#1A1A2E" stroke-width="3"/>
+        <circle cx="106" cy="106" r="10" fill="#1A1A2E"/>
+        <circle cx="134" cy="106" r="10" fill="#1A1A2E"/>
+        <polygon points="120,114 115,123 125,123" fill="#1A1A2E"/>
+        <line x1="112" y1="130" x2="112" y2="143" stroke="#1A1A2E" stroke-width="2.5"/>
+        <line x1="120" y1="130" x2="120" y2="143" stroke="#1A1A2E" stroke-width="2.5"/>
+        <line x1="128" y1="130" x2="128" y2="143" stroke="#1A1A2E" stroke-width="2.5"/>
+        <!-- Jagged Lightning Bolts -->
+        <polyline points="42,40 68,78 52,82 80,118" fill="none" stroke="#FFD93D" stroke-width="6" stroke-linejoin="round"/>
+        <polyline points="198,38 170,76 186,82 158,118" fill="none" stroke="#FFD93D" stroke-width="6" stroke-linejoin="round"/>
+      `;
+    }
+
+    if (mood === 'zapped') {
+      // 自然課觸電後：焦黑臉＋巨大冒煙爆炸頭＋白眼吐煙！
+      return `
+        <!-- Charred Sooty Face Overlay -->
+        <ellipse cx="120" cy="114" rx="54" ry="50" fill="#2B2D42" opacity="0.88"/>
+        <!-- Giant Smoking Afro Puff -->
+        <g fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4">
+          <circle cx="66" cy="70" r="24"/><circle cx="94" cy="44" r="28"/>
+          <circle cx="124" cy="36" r="30"/><circle cx="154" cy="46" r="28"/>
+          <circle cx="176" cy="72" r="24"/>
+        </g>
+        <!-- Smoke Puffs -->
+        <circle cx="98" cy="16" r="8" fill="#E9ECEF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <circle cx="142" cy="12" r="10" fill="#E9ECEF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <!-- Wide Shocked White Eyes -->
+        <circle cx="96" cy="112" r="13" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3.5"/>
+        <circle cx="96" cy="112" r="4" fill="#1A1A2E"/>
+        <circle cx="144" cy="112" r="13" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="3.5"/>
+        <circle cx="144" cy="112" r="4" fill="#1A1A2E"/>
+        <!-- Smoking O-Mouth -->
+        <circle cx="120" cy="144" r="11" fill="#FF758F" stroke="#FFFFFF" stroke-width="3"/>
+        <text x="166" y="132" font-size="22">⚡</text>
+      `;
+    }
+
+    if (mood === 'recorderbonk') {
+      // 音樂課：直笛狠敲頭頂大腫包＋飛舞破音音符！
+      return `
+        <!-- Giant Forehead Bump -->
+        <path d="M104,70 C104,36 136,36 136,70 Z" fill="#FF4757" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Soprano Recorder Bonking Head -->
+        <g transform="translate(154 46) rotate(28)">
+          <rect x="-56" y="-9" width="112" height="18" rx="6" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="4"/>
+          <circle cx="-20" cy="0" r="3" fill="#1A1A2E"/><circle cx="-6" cy="0" r="3" fill="#1A1A2E"/>
+          <circle cx="8" cy="0" r="3" fill="#1A1A2E"/><circle cx="22" cy="0" r="3" fill="#1A1A2E"/>
+          <rect x="40" y="-11" width="18" height="22" rx="4" fill="#E9ECEF" stroke="#1A1A2E" stroke-width="3.5"/>
+        </g>
+        <!-- Dizzy Eyes & Crying Mouth -->
+        <path d="M84,106 L106,115 L84,124" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M156,106 L134,115 L156,124" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M98,146 Q120,132 142,146" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <text x="48" y="68" font-size="24">🎵</text>
+        <text x="182" y="102" font-size="22">💫</text>
+      `;
+    }
+
+    if (mood === 'setsquare') {
+      // 數學課：巨型木製大三角板鎮壓頭頂！
+      return `
+        <!-- Oversized Classroom Wooden Set Square Slamming Down -->
+        <polygon points="56,18 192,68 74,78" fill="#FFD166" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="84,42 140,62 90,66" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3.5"/>
+        <text x="150" y="54" font-size="16" font-weight="900" fill="#C1121F">90°</text>
+        <!-- Squished Dizzy Eyes -->
+        <circle cx="95" cy="116" r="11" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
+        <path d="M90,116 L100,116" stroke="#1A1A2E" stroke-width="4"/>
+        <circle cx="145" cy="116" r="11" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
+        <path d="M140,116 L150,116" stroke="#1A1A2E" stroke-width="4"/>
+        <ellipse cx="120" cy="146" rx="18" ry="10" fill="#C1121F" stroke="#1A1A2E" stroke-width="4"/>
+      `;
+    }
+
+    if (mood === 'globespin') {
+      // 社會課：巨型地球儀轉到臉發綠眼冒螺旋！
+      return `
+        <!-- Nauseated Green Dizzy Tint -->
+        <ellipse cx="120" cy="116" rx="54" ry="48" fill="#95D5B2" opacity="0.55"/>
+        <!-- Giant Spiral Eyes -->
+        <g stroke="#1A1A2E" stroke-width="3.5" fill="none">
+          <circle cx="95" cy="113" r="13"/><path d="M95,113 m-6,0 a6,6 0 1,0 12,0 a3,3 0 1,0 -6,0"/>
+          <circle cx="145" cy="113" r="13"/><path d="M145,113 m-6,0 a6,6 0 1,0 12,0 a3,3 0 1,0 -6,0"/>
+        </g>
+        <!-- Spinning Mini Globe Above Head -->
+        <circle cx="120" cy="34" r="20" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="4"/>
+        <path d="M110,24 Q124,26 122,40 Q112,44 108,34 Z" fill="#52B788"/>
+        <path d="M128,28 Q138,32 134,44 Q126,42 128,28 Z" fill="#52B788"/>
+        <path d="M96,144 Q108,134 120,144 Q132,154 144,142" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+      `;
+    }
+
+    if (mood === 'shoeslap') {
+      // 下課偷藏鞋：被學生自己的運動鞋反搧出清晰鞋底印！
+      return `
+        <!-- Bright Swollen Cheek + Sneaker Sole Tread Imprint! -->
+        <ellipse cx="144" cy="128" rx="28" ry="22" fill="#FF4757" opacity="0.65"/>
+        <g transform="translate(144 128) rotate(-22)">
+          <rect x="-24" y="-12" width="48" height="24" rx="11" fill="#3A86FF" stroke="#1A1A2E" stroke-width="3.5" opacity="0.88"/>
+          <line x1="-12" y1="-10" x2="-12" y2="10" stroke="#FFFFFF" stroke-width="3"/>
+          <line x1="0" y1="-11" x2="0" y2="11" stroke="#FFFFFF" stroke-width="3"/>
+          <line x1="12" y1="-10" x2="12" y2="10" stroke="#FFFFFF" stroke-width="3"/>
+        </g>
+        <path d="M84,104 L106,122 M106,104 L84,122" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M134,104 L156,122 M156,104 L134,122" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M98,148 C114,136 138,142 148,156 C134,166 108,164 98,148 Z" fill="#9B2226" stroke="#1A1A2E" stroke-width="4"/>
+        <text x="52" y="54" font-size="24">👟</text>
+      `;
+    }
+
+    if (mood === 'flagpole') {
+      // 導護旗桿打頭：三層腫包＋黃色導護旗揮下！
+      return `
+        <!-- Towering Bump -->
+        <path d="M102,70 C102,28 138,28 138,70 Z" fill="#FF4757" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Yellow Crossing Guard Flag -->
+        <g transform="translate(154 44) rotate(22)">
+          <line x1="-66" y1="6" x2="54" y2="6" stroke="#8C5A32" stroke-width="7" stroke-linecap="round"/>
+          <polygon points="10,6 54,-18 54,6" fill="#FFD93D" stroke="#1A1A2E" stroke-width="4" stroke-linejoin="round"/>
+        </g>
+        <path d="M82,106 L106,115 L82,124" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M158,106 L134,115 L158,124" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="120" cy="146" rx="14" ry="12" fill="#C1121F" stroke="#1A1A2E" stroke-width="4"/>
+      `;
+    }
+
+    if (mood === 'ecopond') {
+      // 踢下生態池：渾身濕透＋頭頂荷葉與綠青蛙！
+      return `
+        <!-- Giant Green Lily Pad on Head -->
+        <ellipse cx="120" cy="54" rx="52" ry="14" fill="#52B788" stroke="#1A1A2E" stroke-width="4.5"/>
+        <polygon points="120,54 154,44 166,56" fill="#1E4D3B"/>
+        <!-- Cute Blinking Green Frog on Top! -->
+        <g transform="translate(120 32)">
+          <ellipse cx="0" cy="8" rx="18" ry="13" fill="#70E000" stroke="#1A1A2E" stroke-width="4"/>
+          <circle cx="-10" cy="-3" r="7" fill="#70E000" stroke="#1A1A2E" stroke-width="3.5"/>
+          <circle cx="10" cy="-3" r="7" fill="#70E000" stroke="#1A1A2E" stroke-width="3.5"/>
+          <circle cx="-10" cy="-3" r="3" fill="#1A1A2E"/>
+          <circle cx="10" cy="-3" r="3" fill="#1A1A2E"/>
+          <path d="M-8,11 Q0,16 8,11" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- Water Drips All Over -->
+        <path d="M74,88 L74,132 M166,88 L166,134 M120,68 L120,94" stroke="#4CC9F0" stroke-width="5" stroke-linecap="round"/>
+        <!-- Shivering Wet Face -->
+        <path d="M84,112 L106,112 M134,112 L156,112" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M98,144 Q108,136 120,144 Q132,152 142,144" fill="none" stroke="#3A86FF" stroke-width="5" stroke-linecap="round"/>
+      `;
+    }
+
+    if (mood === 'kicked') {
+      // 用腳踹：臉上印著巨大老師鞋印＋慘叫飛歪！
+      return `
+        <ellipse cx="118" cy="126" rx="34" ry="24" fill="#FF4757" opacity="0.58"/>
+        <g transform="translate(118 126) rotate(14)">
+          <ellipse cx="0" cy="0" rx="28" ry="14" fill="#1A1A2E" opacity="0.82"/>
+          <line x1="-14" y1="-10" x2="-14" y2="10" stroke="#FFD93D" stroke-width="3"/>
+          <line x1="0" y1="-12" x2="0" y2="12" stroke="#FFD93D" stroke-width="3"/>
+          <line x1="14" y1="-10" x2="14" y2="10" stroke="#FFD93D" stroke-width="3"/>
+        </g>
+        <path d="M82,102 L106,116 M106,102 L82,116" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M134,102 L158,116 M158,102 L134,116" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="120" cy="152" r="12" fill="#9B2226" stroke="#1A1A2E" stroke-width="4"/>
+      `;
+    }
+
     if (mood === 'slapped') {
       // 直接搧學生耳光：腫脹大紅臉＋鮮明小巴掌印＋暈眩X眼＋噴牙齒！
       return `
@@ -501,8 +673,8 @@
     </svg>`;
   }
 
-  // ==================== POLITE BOWING APOLOGY SVGs ====================
-  function getApologizingStudentSVG(config = {}) {
+  // ==================== HILARIOUS BATTERED DYNAMIC-INJURY APOLOGY SVGs ====================
+  function getApologizingStudentSVG(config = {}, injuryType = 'default') {
     const {
       hairStyle = 'spiky',
       hairColor = '#1A1A2E',
@@ -510,37 +682,116 @@
       skinColor = '#FFD6B0'
     } = config;
 
+    // Injury-Specific Hilarious Props!
+    let topProp = `
+      <!-- Towering Triple Red Swollen Bumps! -->
+      <ellipse cx="120" cy="54" rx="24" ry="15" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>
+      <ellipse cx="120" cy="39" rx="17" ry="12" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>
+      <ellipse cx="120" cy="27" rx="10" ry="8" fill="#FF8FA3" stroke="#1A1A2E" stroke-width="3"/>
+      <circle cx="142" cy="18" r="5" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>`;
+
+    let cheekExtra = '';
+
+    if (injuryType === 'electroshock') {
+      // 被電：焦黑巨大冒煙爆炸頭！
+      topProp = `
+        <g fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4">
+          <circle cx="64" cy="64" r="24"/><circle cx="94" cy="40" r="28"/>
+          <circle cx="124" cy="34" r="30"/><circle cx="154" cy="42" r="28"/><circle cx="178" cy="66" r="24"/>
+        </g>
+        <circle cx="102" cy="12" r="7" fill="#E9ECEF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <circle cx="146" cy="10" r="9" fill="#E9ECEF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <text x="176" y="42" font-size="20">⚡</text>`;
+    } else if (injuryType === 'ecopond') {
+      // 踢下生態池：頭頂大荷葉＋呆萌綠青蛙＋滴水！
+      topProp = `
+        <ellipse cx="120" cy="52" rx="54" ry="14" fill="#52B788" stroke="#1A1A2E" stroke-width="4"/>
+        <g transform="translate(120 30)">
+          <ellipse cx="0" cy="8" rx="17" ry="12" fill="#70E000" stroke="#1A1A2E" stroke-width="3.5"/>
+          <circle cx="-9" cy="-2" r="6" fill="#70E000" stroke="#1A1A2E" stroke-width="3"/>
+          <circle cx="9" cy="-2" r="6" fill="#70E000" stroke="#1A1A2E" stroke-width="3"/>
+          <circle cx="-9" cy="-2" r="2.5" fill="#1A1A2E"/><circle cx="9" cy="-2" r="2.5" fill="#1A1A2E"/>
+        </g>`;
+      cheekExtra = `<path d="M70,96 L70,136 M172,96 L172,136" stroke="#4CC9F0" stroke-width="5" stroke-linecap="round"/>`;
+    } else if (injuryType === 'shoeslap') {
+      // 被鞋搧：臉上印著清晰運動鞋鞋底印！
+      cheekExtra = `
+        <g transform="translate(88 130) rotate(18) scale(0.75)">
+          <rect x="-24" y="-12" width="48" height="24" rx="10" fill="#3A86FF" stroke="#1A1A2E" stroke-width="3.5" opacity="0.85"/>
+          <line x1="-10" y1="-10" x2="-10" y2="10" stroke="#FFFFFF" stroke-width="3"/>
+          <line x1="2" y1="-10" x2="2" y2="10" stroke="#FFFFFF" stroke-width="3"/>
+          <line x1="12" y1="-10" x2="12" y2="10" stroke="#FFFFFF" stroke-width="3"/>
+        </g>`;
+    } else if (injuryType === 'chairlaunch') {
+      // 彈射出教室：頭上插滿樹枝與樹葉！
+      topProp = `
+        <path d="M96,54 L76,18 M142,54 L166,20" stroke="#7F4F24" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="72" cy="18" rx="14" ry="8" transform="rotate(-24 72 18)" fill="#52B788" stroke="#1A1A2E" stroke-width="3"/>
+        <ellipse cx="168" cy="20" rx="14" ry="8" transform="rotate(24 168 20)" fill="#52B788" stroke="#1A1A2E" stroke-width="3"/>
+        <ellipse cx="120" cy="48" rx="20" ry="13" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>`;
+    } else if (injuryType === 'maprun') {
+      // 畫地圖罰跑：背後插終點旗＋喘到吐舌頭！
+      topProp = `
+        <line x1="176" y1="22" x2="176" y2="112" stroke="#1A1A2E" stroke-width="5"/>
+        <polygon points="176,22 212,34 176,48" fill="#FF4757" stroke="#1A1A2E" stroke-width="3.5"/>
+        <ellipse cx="120" cy="52" rx="22" ry="13" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>`;
+      cheekExtra = `<path d="M126,154 C126,174 146,174 146,152 Z" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>`;
+    } else if (injuryType === 'globespin') {
+      topProp = `
+        <circle cx="120" cy="30" r="18" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="4"/>
+        <path d="M112,22 Q124,24 120,38 Z" fill="#52B788"/>
+        <ellipse cx="120" cy="54" rx="18" ry="10" fill="#FF4757" stroke="#1A1A2E" stroke-width="3.5"/>`;
+    } else if (injuryType === 'eraser') {
+      cheekExtra = `<ellipse cx="120" cy="120" rx="48" ry="42" fill="#FFFFFF" opacity="0.58"/>`;
+    } else if (injuryType === 'slapstudent') {
+      cheekExtra = `
+        <g transform="translate(74 114) scale(0.28) rotate(14)">
+          <path d="M32,74 C22,60 22,38 34,32 C40,30 46,38 48,48 L48,14 C48,6 58,6 60,14 L62,44 L66,8 C68,0 78,2 78,10 L76,44 L84,16 C86,8 96,12 94,20 L88,52 L98,32 C102,24 112,30 108,38 L94,76 C90,96 76,112 54,112 C36,112 36,88 32,74 Z"
+            fill="#C1121F" stroke="#590D22" stroke-width="6"/>
+        </g>`;
+    }
+
     return `
     <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
-      <!-- Polite Bow Motion Lines -->
-      <path d="M36,68 Q22,88 30,112" fill="none" stroke="#2EC4B6" stroke-width="5" stroke-linecap="round"/>
-      <path d="M204,68 Q218,88 210,112" fill="none" stroke="#2EC4B6" stroke-width="5" stroke-linecap="round"/>
-      <!-- Bowing Tilted Character -->
-      <g transform="translate(0 18) rotate(8 120 140)">
+      <!-- Trembling Humble Dogeza Motion Lines -->
+      <path d="M28,74 Q16,96 24,120" fill="none" stroke="#2EC4B6" stroke-width="5" stroke-linecap="round"/>
+      <path d="M212,74 Q224,96 216,120" fill="none" stroke="#2EC4B6" stroke-width="5" stroke-linecap="round"/>
+      <g transform="translate(0 16) rotate(9 120 145)">
+        <!-- Kneeling Humble Body -->
         <path d="M62,220 C66,168 88,156 120,156 C152,156 174,168 178,220 Z"
           fill="${shirtColor}" stroke="#1A1A2E" stroke-width="5"/>
         <polygon points="102,156 120,178 138,156" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="4"/>
-        <circle cx="66" cy="112" r="12" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4.5"/>
-        <circle cx="174" cy="112" r="12" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4.5"/>
-        <ellipse cx="120" cy="108" rx="54" ry="51" fill="${skinColor}" stroke="#1A1A2E" stroke-width="5"/>
-        ${getStudentHair(hairStyle, hairColor)}
-        <!-- Apologetic Soft Downward Brows -->
-        <path d="M84,96 Q96,90 106,96" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M134,96 Q144,90 156,96" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <!-- Polite Closed Respectful Bowing Eyes -->
-        <path d="M86,114 Q96,124 106,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M134,114 Q144,124 154,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <!-- Rosy Blush + Cute Bandage on Cheek! -->
-        <ellipse cx="82" cy="126" rx="10" ry="6" fill="#FF9EBB" opacity="0.75"/>
-        <g transform="translate(148 122) rotate(-18)">
-          <rect x="-14" y="-6" width="28" height="12" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
-          <rect x="-5" y="-6" width="10" height="12" fill="#FFE5EC" stroke="#1A1A2E" stroke-width="2"/>
+        <circle cx="64" cy="114" r="12" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4.5"/>
+        <circle cx="176" cy="114" r="12" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Swollen Lumpy Battered Head -->
+        <path d="M64,110 C64,74 88,58 120,58 C152,58 176,74 176,110 C184,132 174,162 146,162 C136,164 104,164 94,162 C64,162 56,132 64,110 Z"
+          fill="${skinColor}" stroke="#1A1A2E" stroke-width="5"/>
+        ${injuryType === 'electroshock' ? '' : getStudentHair(hairStyle, hairColor)}
+        ${topProp}
+        <!-- BIG PURPLE PANDA BLACK EYES! -->
+        <ellipse cx="94" cy="114" rx="18" ry="14" fill="#6D597A" opacity="0.72"/>
+        <ellipse cx="146" cy="114" rx="18" ry="14" fill="#6D597A" opacity="0.72"/>
+        <!-- Crying Apologetic Brows & Teary Eyes -->
+        <path d="M80,98 Q94,90 106,100" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M160,98 Q146,90 134,100" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M84,114 Q94,122 104,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M136,114 Q146,122 156,114" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Tear Waterfalls -->
+        <path d="M86,122 L80,152 M154,122 L160,152" stroke="#4CC9F0" stroke-width="5.5" stroke-linecap="round"/>
+        <!-- Giant X-Shaped Bandage on Swollen Cheek -->
+        <g transform="translate(152 132) rotate(-18)">
+          <rect x="-15" y="-5.5" width="30" height="11" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
+          <rect x="-5.5" y="-15" width="11" height="30" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="2.5"/>
         </g>
-        <!-- Polite Nervous Sweat Drop -->
-        <path d="M168,78 Q174,90 168,96 Q162,90 168,78 Z" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="2.5"/>
-        <!-- Polite Humble Smile -->
-        <path d="M108,136 Q120,144 132,136" fill="none" stroke="#1A1A2E" stroke-width="4" stroke-linecap="round"/>
-        <!-- Clasped Hands Bowing Politely (🙏) -->
+        ${cheekExtra}
+        <!-- Crying Mouth with Missing Front Tooth! -->
+        <path d="M102,144 Q120,136 138,144 C138,158 102,158 102,144 Z" fill="#9B2226" stroke="#1A1A2E" stroke-width="3.5"/>
+        <rect x="108" y="142" width="9" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <rect x="125" y="142" width="9" height="6" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <!-- Hilarious Snot Bubble! -->
+        <circle cx="127" cy="134" r="8" fill="#E0FBFC" stroke="#4CC9F0" stroke-width="2.5" opacity="0.9"/>
+        <circle cx="129" cy="131" r="2.5" fill="#FFFFFF"/>
+        <!-- Deep Polite Clasped Hands Bowing -->
         <g transform="translate(120 176)">
           <ellipse cx="-8" cy="4" rx="10" ry="18" transform="rotate(-12 -8 4)" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
           <ellipse cx="8" cy="4" rx="10" ry="18" transform="rotate(12 8 4)" fill="${skinColor}" stroke="#1A1A2E" stroke-width="4"/>
@@ -549,16 +800,18 @@
     </svg>`;
   }
 
-  function getApologizingBossSVG(bossId = 'auntie') {
+  function getApologizingBossSVG(bossId = 'auntie', isUltraBattered = false) {
     let hairBack = '';
     let hairFront = '';
     let outfit = '';
 
     if (bossId === 'auntie') {
       hairBack = `
-        <circle cx="72" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-        <circle cx="208" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
-        <circle cx="140" cy="50" r="36" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>`;
+        <g transform="rotate(8 140 90)">
+          <circle cx="72" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="208" cy="96" r="32" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+          <circle cx="140" cy="52" r="34" fill="#5A2A27" stroke="#1A1A2E" stroke-width="5"/>
+        </g>`;
       hairFront = `<path d="M84,96 C98,70 132,68 148,76 C166,66 188,74 196,96 C176,82 156,82 140,88 C120,80 98,84 84,96 Z"
         fill="#5A2A27" stroke="#1A1A2E" stroke-width="4.5"/>`;
       outfit = `
@@ -568,50 +821,74 @@
       hairFront = `
         <path d="M82,102 C80,68 102,58 112,74 C102,78 92,86 90,104 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
         <path d="M198,102 C200,68 178,58 168,74 C178,78 188,86 190,104 Z" fill="#1A1A2E" stroke="#1A1A2E" stroke-width="4"/>
-        <path d="M114,62 Q140,48 168,66" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>`;
+        <!-- Messy flying comb-over! -->
+        <path d="M114,62 Q154,32 192,56" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>`;
       outfit = `
         <path d="M52,250 C58,190 90,178 140,178 C190,178 222,190 228,250 Z" fill="#D62828" stroke="#1A1A2E" stroke-width="5"/>
         <path d="M108,184 Q140,222 172,184" fill="none" stroke="#FFD93D" stroke-width="9" stroke-linecap="round"/>`;
     } else {
-      hairBack = `<circle cx="140" cy="40" r="22" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5"/>`;
+      hairBack = `<circle cx="146" cy="40" r="22" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5"/>`;
       hairFront = `<path d="M80,104 C80,56 110,48 140,48 C170,48 200,56 200,104 L140,74 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>`;
       outfit = `<path d="M60,250 C66,192 94,178 140,178 C186,178 214,192 220,250 Z" fill="#6D597A" stroke="#1A1A2E" stroke-width="5"/>`;
     }
 
+    const dragRopeExtra = isUltraBattered
+      ? `
+        <!-- Rope Loops & Broken Chair Splinters from Campus Drag! -->
+        <path d="M74,210 Q140,226 206,210 M68,232 Q140,248 212,232" fill="none" stroke="#D4A373" stroke-width="9" stroke-linecap="round"/>
+        <path d="M74,210 Q140,226 206,210 M68,232 Q140,248 212,232" fill="none" stroke="#1A1A2E" stroke-width="3" stroke-dasharray="6 6"/>
+        <rect x="192" y="42" width="12" height="44" rx="3" transform="rotate(28 192 42)" fill="#C68B59" stroke="#1A1A2E" stroke-width="3.5"/>
+        <ellipse cx="86" cy="146" rx="14" ry="8" fill="#A47148" opacity="0.55"/>`
+      : '';
+
     return `
-    <svg viewBox="0 0 280 250" xmlns="http://www.w3.org/2000/svg">
-      <!-- Polite Bowing Lines -->
-      <path d="M36,78 Q20,104 30,130" fill="none" stroke="#2EC4B6" stroke-width="6" stroke-linecap="round"/>
-      <path d="M244,78 Q260,104 250,130" fill="none" stroke="#2EC4B6" stroke-width="6" stroke-linecap="round"/>
-      <g transform="translate(0 14) rotate(-6 140 150)">
+    <svg viewBox="0 0 280 255" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shivering Dogeza Lines -->
+      <path d="M32,78 Q18,104 28,132" fill="none" stroke="#2EC4B6" stroke-width="6" stroke-linecap="round"/>
+      <path d="M248,78 Q262,104 252,132" fill="none" stroke="#2EC4B6" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(0 16) rotate(-7 140 155)">
         ${hairBack}
         ${outfit}
-        <circle cx="78" cy="122" r="13" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
-        <circle cx="202" cy="122" r="13" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
-        <ellipse cx="140" cy="118" rx="62" ry="58" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="5"/>
+        ${dragRopeExtra}
+        <circle cx="76" cy="124" r="13" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+        <circle cx="204" cy="124" r="13" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Lumpy Swollen Bruised Face -->
+        <path d="M78,118 C78,76 106,58 140,58 C174,58 202,76 202,118 C212,144 202,178 172,178 C158,182 122,182 108,178 C78,178 68,144 78,118 Z"
+          fill="#FFD1A9" stroke="#1A1A2E" stroke-width="5"/>
         ${hairFront}
-        <!-- Swollen Cheek with Cross Bandaids! -->
-        <ellipse cx="102" cy="138" rx="18" ry="12" fill="#FF758F" opacity="0.6"/>
-        <ellipse cx="178" cy="138" rx="18" ry="12" fill="#FF758F" opacity="0.6"/>
-        <g transform="translate(178 136) rotate(22)">
-          <rect x="-18" y="-7" width="36" height="14" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3.5"/>
-          <rect x="-6" y="-7" width="12" height="14" fill="#FFE5EC" stroke="#1A1A2E" stroke-width="2.5"/>
+        <!-- Towering Triple Swollen Bumps on Forehead -->
+        <ellipse cx="140" cy="54" rx="26" ry="14" fill="#FF4757" stroke="#1A1A2E" stroke-width="4"/>
+        <ellipse cx="140" cy="39" rx="18" ry="11" fill="#FF5D8F" stroke="#1A1A2E" stroke-width="3.5"/>
+        <ellipse cx="140" cy="27" rx="11" ry="8" fill="#FF8FA3" stroke="#1A1A2E" stroke-width="3"/>
+        <!-- Huge Purple Panda Black Eyes! -->
+        <ellipse cx="110" cy="120" rx="22" ry="16" fill="#6D597A" opacity="0.78"/>
+        <ellipse cx="170" cy="120" rx="22" ry="16" fill="#6D597A" opacity="0.78"/>
+        <!-- Humble Teary Closed Eyes -->
+        <path d="M94,102 Q110,92 124,104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M186,102 Q170,92 156,104" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M98,120 Q110,130 122,120" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <path d="M158,120 Q170,130 182,120" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
+        <!-- Waterfall Tears -->
+        <path d="M100,128 L94,162 M180,128 L186,162" stroke="#4CC9F0" stroke-width="6" stroke-linecap="round"/>
+        <!-- Huge Swollen Red Cheeks + X Bandages -->
+        <ellipse cx="96" cy="146" rx="20" ry="14" fill="#FF4757" opacity="0.55"/>
+        <ellipse cx="184" cy="146" rx="20" ry="14" fill="#FF4757" opacity="0.55"/>
+        <g transform="translate(182 142) rotate(18)">
+          <rect x="-18" y="-6" width="36" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+          <rect x="-6" y="-18" width="12" height="36" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
         </g>
-        <g transform="translate(102 138) rotate(-20)">
-          <rect x="-15" y="-6" width="30" height="12" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
+        <g transform="translate(96 144) rotate(-20)">
+          <rect x="-16" y="-6" width="32" height="12" rx="3" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="3"/>
         </g>
-        <!-- Humble Polite Closed Bowing Eyes -->
-        <path d="M96,102 Q110,94 124,102" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M156,102 Q170,94 184,102" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M98,118 Q110,128 122,118" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
-        <path d="M158,118 Q170,128 182,118" fill="none" stroke="#1A1A2E" stroke-width="5" stroke-linecap="round"/>
-        <!-- Polite Sheepish Smile + Sweat Drop -->
-        <path d="M126,154 Q140,164 154,154" fill="none" stroke="#1A1A2E" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M202,88 Q210,104 202,112 Q194,104 202,88 Z" fill="#4CC9F0" stroke="#1A1A2E" stroke-width="3"/>
-        <!-- Clasped Polite Apology Hands -->
-        <g transform="translate(140 198)">
-          <ellipse cx="-10" cy="6" rx="12" ry="20" transform="rotate(-14 -10 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
-          <ellipse cx="10" cy="6" rx="12" ry="20" transform="rotate(14 10 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+        <!-- Missing-Tooth Crying Apology Mouth + Tissue Nose Plug! -->
+        <rect x="132" y="130" width="8" height="16" rx="4" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2.5"/>
+        <path d="M116,156 Q140,146 164,156 C164,174 116,174 116,156 Z" fill="#9B2226" stroke="#1A1A2E" stroke-width="4"/>
+        <rect x="124" y="154" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <rect x="148" y="154" width="10" height="7" fill="#FFFFFF" stroke="#1A1A2E" stroke-width="2"/>
+        <!-- Deep Polite Clasped Hands Bowing -->
+        <g transform="translate(140 204)">
+          <ellipse cx="-11" cy="6" rx="13" ry="21" transform="rotate(-14 -11 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
+          <ellipse cx="11" cy="6" rx="13" ry="21" transform="rotate(14 11 6)" fill="#FFD1A9" stroke="#1A1A2E" stroke-width="4.5"/>
         </g>
       </g>
     </svg>`;

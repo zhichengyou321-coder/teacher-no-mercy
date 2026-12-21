@@ -60,10 +60,11 @@
             </div>
 
             <div class="title-features">
-              <span class="feat-pill">🎯 丟粉筆</span>
-              <span class="feat-pill">🗑️ 垃圾桶罰站</span>
-              <span class="feat-pill">🔥 嗆爆教做人</span>
-              <span class="feat-pill">👋 狂搧耳光</span>
+              <span class="feat-pill">🪑 彈射椅子</span>
+              <span class="feat-pill">🗺️ 畫地圖罰跑</span>
+              <span class="feat-pill">⚡ 高壓電擊</span>
+              <span class="feat-pill">🐸 踢下生態池</span>
+              <span class="feat-pill">👋 拖家長暴走</span>
             </div>
 
             <button id="btn-start-game" class="comic-btn btn-huge btn-yellow" type="button">
@@ -92,6 +93,7 @@
           </div>
 
           <div class="hud-actions">
+            <button id="btn-open-schedule" class="icon-btn btn-schedule-icon" title="選課表／指定教訓情境" type="button">📅</button>
             <button id="btn-summon-boss" class="icon-btn btn-boss-quick" title="立刻召喚恐龍家長算帳" type="button">🦖</button>
             <button id="btn-open-codex" class="icon-btn" title="奇葩圖鑑" type="button">📖</button>
             <button id="btn-share-hud" class="icon-btn btn-share-icon" title="傳 LINE 分享給同事" type="button">📤</button>
@@ -149,27 +151,28 @@
 
         <!-- Action Control Deck -->
         <footer class="action-deck" id="action-deck">
-          <!-- Mode A: Punish Brat Students -->
+          <!-- Mode A: Punish Brat Students (Slot 1 = Dynamic Scenario Special, Slots 2-4 = Universal) -->
           <div id="deck-punish" class="deck-grid">
-            <button class="action-card card-chalk" data-action="chalk" type="button">
-              <span class="action-icon">🎯</span>
-              <span class="action-title">丟粉筆</span>
-              <span class="action-desc">160km 直球爆頭</span>
+            <button id="btn-special-punish" class="action-card card-special" data-action="special" type="button">
+              <span class="special-ribbon">🌟 專屬必殺</span>
+              <span id="special-action-icon" class="action-icon">🪑</span>
+              <span id="special-action-title" class="action-title">拖曳彈射椅子</span>
+              <span id="special-action-desc" class="action-desc">彈飛出教室窗外</span>
             </button>
-            <button class="action-card card-trash" data-action="trashsquat" type="button">
-              <span class="action-icon">🗑️</span>
-              <span class="action-title">垃圾桶旁半蹲罰站</span>
-              <span class="action-desc">聞垃圾乖乖反省</span>
-            </button>
-            <button class="action-card card-roast" data-action="roastback" type="button">
-              <span class="action-icon">🔥</span>
-              <span class="action-title">比他更嗆教做人</span>
-              <span class="action-desc">火力加倍嗆到閉嘴</span>
+            <button class="action-card card-eraser" data-action="eraser" type="button">
+              <span class="action-icon">💨</span>
+              <span class="action-title">丟板擦</span>
+              <span class="action-desc">粉筆灰吃飽飽</span>
             </button>
             <button class="action-card card-slap" data-action="slapstudent" type="button">
               <span class="action-icon">👋</span>
-              <span class="action-title">直接搧學生耳光</span>
+              <span class="action-title">搧耳光</span>
               <span class="action-desc">物理清醒啪一聲</span>
+            </button>
+            <button class="action-card card-kick" data-action="kickstudent" type="button">
+              <span class="action-icon">🦶</span>
+              <span class="action-title">用腳踹</span>
+              <span class="action-desc">飛天一腳踹翻他</span>
             </button>
           </div>
 
@@ -264,19 +267,22 @@
 
             <!-- Slap Phase Floating HUD -->
             <div id="slap-hud" class="slap-hud hidden">
-              <div class="slap-banner-top">👋 瘋狂左右滑動螢幕賞耳光！</div>
+              <div class="slap-top-stack">
+                <div class="slap-banner-top">👋 9 秒狂滑螢幕賞耳光！</div>
+                <div id="slap-goal-pill" class="slap-goal-pill">🎯 達 15 下解鎖【綁椅子校園拖行暴走】 (0 / 15)</div>
+              </div>
               <div class="slap-stats-row">
                 <div class="slap-counter-box">
                   <span id="slap-count-num">0</span>
                   <small>連環巴掌</small>
                 </div>
                 <div class="slap-timer-box">
-                  <span id="slap-timer-num">4.5</span>
+                  <span id="slap-timer-num">9.0</span>
                   <small>秒</small>
                 </div>
               </div>
               <div class="swipe-guide-arrow" id="swipe-guide-arrow">
-                <span>👈 左右狂滑（或狂點）！ 👉</span>
+                <span>👈 左右狂滑（或狂點）滿 15 下！ 👉</span>
               </div>
             </div>
             <!-- Boss Victory Apology Corners (disciplined student + parent politely apologizing) -->
@@ -318,6 +324,14 @@
             </button>
           </div>
 
+          <!-- Phase 2 -> Phase 3 Chair Drag Trigger -->
+          <div id="boss-drag-trigger" class="slap-trigger-box hidden">
+            <div class="slap-ready-text">🔥 突破 15 記耳光！解鎖終極懲罰！</div>
+            <button id="btn-start-drag" class="comic-btn btn-red btn-huge pulse-btn" type="button">
+              🪑 綁上椅子！校園拖行大暴走！
+            </button>
+          </div>
+
           <!-- Phase 3: Victory Summary -->
           <div id="boss-victory-box" class="victory-box hidden">
             <div class="victory-stamp">🏆 恐龍家長已轟出校門！</div>
@@ -331,6 +345,37 @@
           </div>
         </footer>
       </section>
+
+      <!-- ==================== INTERACTIVE MINIGAME OVERLAY ==================== -->
+      <div id="overlay-minigame" class="minigame-overlay hidden">
+        <header class="minigame-header">
+          <div class="mg-title-wrap">
+            <span id="mg-badge" class="mg-badge">🎮 互動教訓</span>
+            <h3 id="mg-title">拖曳彈射椅子</h3>
+          </div>
+          <div id="mg-stat-pill" class="mg-stat-pill">準備發射</div>
+        </header>
+        <div id="mg-instruction" class="mg-instruction">往後拖曳椅子拉出彈道，放手直接彈出教室窗外！</div>
+        <div class="minigame-canvas-wrap" id="mg-canvas-wrap">
+          <canvas id="minigame-canvas"></canvas>
+        </div>
+        <footer class="minigame-footer" id="mg-footer">
+          <button id="btn-mg-action" class="comic-btn btn-yellow btn-full hidden" type="button">🏃 路線畫好了！開始起跑！</button>
+          <button id="btn-mg-skip" class="comic-btn btn-paper btn-sm-cancel" type="button">⏩ 略過看結果</button>
+        </footer>
+      </div>
+
+      <!-- ==================== SCHEDULE PICKER MODAL (選課表／指定教訓) ==================== -->
+      <div id="modal-schedule" class="modal-overlay hidden">
+        <div class="schedule-card">
+          <div class="codex-header">
+            <h3>📅 小學課表・指定教訓情境</h3>
+            <button id="btn-close-schedule" class="icon-btn" type="button">✖</button>
+          </div>
+          <p class="share-desc">點選任何科目或校園突發事件，馬上傳送過去親自教訓！</p>
+          <div id="schedule-grid" class="schedule-grid"></div>
+        </div>
+      </div>
 
       <!-- ==================== SHARE MODAL (一鍵分享給同事) ==================== -->
       <div id="modal-share" class="modal-overlay hidden">
@@ -401,6 +446,7 @@
   <script src="./js/audio.js"></script>
   <script src="./js/characters.js"></script>
   <script src="./js/data.js"></script>
+  <script src="./js/minigames.js"></script>
   <script src="./js/game.js"></script>
 </body>
 </html>

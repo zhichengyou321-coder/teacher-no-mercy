@@ -4,15 +4,15 @@
   const Game = (global.Game = global.Game || {});
 
   const BOSS_THRESHOLD = 5;
-  const SLAP_DURATION_SEC = 4.5;
+  const SLAP_DURATION_SEC = 9.0;
+  const SLAP_DRAG_GOAL = 15;
 
   const state = {
-    periodIdx: 0,
+    bratCursor: 0,
     bossProgress: 0,
     bossIndex: 0,
     currentEvent: null,
     eventResolved: false,
-    lastBratIds: [],
     lastAngelIds: [],
     eventCount: 0,
 
@@ -21,17 +21,20 @@
     bossRoundIdx: 0,
     bossHp: 100,
     teacherRage: 0,
-    bossPhase: 'roast', // 'roast' | 'ready' | 'slap' | 'victory'
+    bossPhase: 'roast', // 'roast' | 'ready' | 'slap' | 'dragready' | 'drag' | 'victory'
     slapCount: 0,
+    slapUnlockedChimePlayed: false,
     slapTimeLeft: SLAP_DURATION_SEC,
     slapTimerId: null,
     slapAnimFrame: null,
     lastSlapTime: 0,
     slapAltDir: 1,
 
-    // Session Codex Stats & Last Disciplined Characters (for Apology Corners)
+    // Session Codex Stats & Last Disciplined Characters (for Dynamic Injury Apology Corners)
     lastPunishedBrat: null,
+    lastPunishedInjury: 'default',
     lastDefeatedBoss: null,
+    lastBossWasDragged: false,
     stats: {
       brats: 0,
       angels: 0,
@@ -41,7 +44,6 @@
     codexLog: []
   };
 
-  // DOM Cache
   const $ = (id) => document.getElementById(id);
   const el = {};
 
@@ -59,6 +61,7 @@
       'screen-classroom',
       'hud-boss-count',
       'hud-boss-fill',
+      'btn-open-schedule',
       'btn-summon-boss',
       'btn-open-codex',
       'btn-share-hud',
@@ -78,6 +81,10 @@
       'teacher-tag',
       'teacher-reply-text',
       'deck-punish',
+      'btn-special-punish',
+      'special-action-icon',
+      'special-action-title',
+      'special-action-desc',
       'deck-reward',
       'deck-next-bar',
       'btn-next-student',
@@ -99,6 +106,7 @@
       'slap-marks-layer',
       'slap-trail-canvas',
       'slap-hud',
+      'slap-goal-pill',
       'slap-count-num',
       'slap-timer-num',
       'swipe-guide-arrow',
@@ -116,10 +124,15 @@
       'boss-roast-options',
       'boss-slap-trigger',
       'btn-start-slap',
+      'boss-drag-trigger',
+      'btn-start-drag',
       'boss-victory-box',
       'boss-victory-text',
       'btn-back-classroom',
       'btn-share-victory',
+      'modal-schedule',
+      'btn-close-schedule',
+      'schedule-grid',
       'modal-share',
       'btn-close-share',
       'share-local-tip',
@@ -215,10 +228,9 @@
 
         bubble.className = `comic-reaction-bubble ${isLeft ? 'side-left' : 'side-right'} tone-${entry.tone || 'yellow'}`;
 
-        // Smart safe-zone vertical placement so left/right bubbles stagger cleanly without stacking
         let topPct = isLeft ? 32 : 44;
         if (mode === 'slap') {
-          topPct = isLeft ? 19 : 66;
+          topPct = isLeft ? 22 : 66;
         } else if (mode === 'roast') {
           topPct = isLeft ? 34 : 44;
         }
@@ -230,7 +242,6 @@
         `;
         el['comic-reaction-layer'].appendChild(bubble);
 
-        // Keep at most 2 active bubbles on screen so it looks crisp like a comic page
         while (el['comic-reaction-layer'].children.length > 2) {
           el['comic-reaction-layer'].firstChild.remove();
         }
@@ -255,7 +266,6 @@
     }
   }
 
-  // ==================== SCREEN SWITCHING ====================
   function showScreen(screenId) {
     ['screen-title', 'screen-classroom', 'screen-boss'].forEach((id) => {
       el[id].classList.toggle('active', id === screenId);
@@ -265,16 +275,8 @@
   // ==================== CLASSROOM GAMEPLAY ====================
   function pickNextClassroomEvent() {
     state.eventCount++;
-    // First event is always the iconic "你怎麼不滾回去啦！" brat!
-    if (state.eventCount === 1) {
-      const first = Game.data.BRAT_EVENTS[0];
-      state.lastBratIds.push(first.id);
-      return first;
-    }
-
-    // ~26% chance of Angel student (and guaranteed at least 1 angel on event 3 so players see both loops fast!)
-    const shouldBeAngel = state.eventCount === 3 || Math.random() < 0.27;
-
+    // Mix in refreshing Angel students every ~4th event (and guaranteed on event 4)
+    const shouldBeAngel = state.eventCount % 4 === 0;
     if (shouldBeAngel) {
       const pool = Game.data.ANGEL_EVENTS.filter((e) => !state.lastAngelIds.includes(e.id));
       const chosen = pool.length ? pickRandom(pool) : pickRandom(Game.data.ANGEL_EVENTS);
@@ -282,25 +284,19 @@
       return chosen;
     }
 
-    const pool = Game.data.BRAT_EVENTS.filter((e) => !state.lastBratIds.includes(e.id));
-    const chosen = pool.length ? pickRandom(pool) : pickRandom(Game.data.BRAT_EVENTS);
-    state.lastBratIds = [chosen.id, ...state.lastBratIds].slice(0, 4);
-    return chosen;
+    // Rotate cleanly through all 6 subjects + 3 campus events in order!
+    const ev = Game.data.BRAT_EVENTS[state.bratCursor % Game.data.BRAT_EVENTS.length];
+    state.bratCursor++;
+    return ev;
   }
 
-  function loadNextStudent() {
+  function loadStudentEvent(ev) {
     setSpeedlines(false);
     clearComicReactions();
     state.eventResolved = false;
-
-    const ev = pickNextClassroomEvent();
     state.currentEvent = ev;
 
-    // Update Period
-    el['stage-status-tag'].textContent = Game.data.PERIODS[state.periodIdx % Game.data.PERIODS.length];
-    state.periodIdx++;
-
-    // Reset Bubble & UI
+    el['stage-status-tag'].textContent = ev.subject || '📚 上課時間';
     el['teacher-banner'].classList.add('hidden');
     el['student-apology-corner'].classList.add('hidden');
     el['deck-next-bar'].classList.add('hidden');
@@ -314,15 +310,23 @@
     el['student-quote'].textContent = ev.quote;
     el['desk-items'].textContent = ev.desk;
 
-    // Render Avatar
     el['student-avatar'].className = 'character-sprite anim-enter';
     el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, isBrat ? 'rude' : 'angel');
 
-    // Show Matching Deck
+    if (isBrat && ev.special) {
+      el['special-action-icon'].textContent = ev.special.icon;
+      el['special-action-title'].textContent = ev.special.title;
+      el['special-action-desc'].textContent = ev.special.desc;
+    }
+
     el['deck-punish'].classList.toggle('hidden', !isBrat);
     el['deck-reward'].classList.toggle('hidden', isBrat);
     setDeckDisabled(false);
     updateHud();
+  }
+
+  function loadNextStudent() {
+    loadStudentEvent(pickNextClassroomEvent());
   }
 
   function setDeckDisabled(disabled) {
@@ -346,6 +350,52 @@
     }
   }
 
+  function finishBratResolution(ev, injuryType, replyText, avatarMood, animClass, popupWord, popupColor) {
+    state.stats.brats++;
+    state.bossProgress++;
+    state.lastPunishedBrat = ev;
+    state.lastPunishedInjury = injuryType;
+    recordCodex(`${ev.subject}・${ev.name}`, ev.quote, '💥 已教訓');
+
+    el['student-avatar'].className = `character-sprite ${animClass}`;
+    el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, avatarMood);
+    if (popupWord) {
+      spawnPopupText(popupWord, 50, 36, popupColor || '#FFD93D', 36);
+    }
+
+    el['teacher-tag'].textContent = '👩‍🏫 老師反擊！';
+    el['teacher-reply-text'].textContent = replyText;
+    el['teacher-banner'].classList.remove('hidden');
+    spawnComicReaction('punish', 1, 'classroom');
+    updateHud();
+
+    // Reveal Dynamic Injury-Matched Battered Apologizing Student in Bottom-Right Corner!
+    setTimeout(() => {
+      if (!state.eventResolved || state.currentEvent !== ev) return;
+      const bannerH = el['teacher-banner'].offsetHeight || 96;
+      el['student-apology-corner'].style.bottom = `${bannerH + 18}px`;
+      el['student-apology-art'].innerHTML = Game.characters.getApologizingStudentSVG(ev.avatar, injuryType);
+      el['student-apology-text'].textContent = ev.apology;
+      el['student-apology-corner'].classList.remove('hidden');
+    }, 560);
+
+    // Reveal Next Button
+    setTimeout(() => {
+      el['deck-punish'].classList.add('hidden');
+      el['deck-reward'].classList.add('hidden');
+      if (state.bossProgress >= BOSS_THRESHOLD) {
+        el['btn-next-student'].textContent = '⚠️ 走廊傳來高跟鞋聲…（恐龍家長來襲！）';
+        el['btn-next-student'].classList.remove('btn-yellow');
+        el['btn-next-student'].classList.add('btn-red');
+      } else {
+        el['btn-next-student'].textContent = '👉 爽啦！下一節課／下一位同學！';
+        el['btn-next-student'].classList.remove('btn-red');
+        el['btn-next-student'].classList.add('btn-yellow');
+      }
+      el['deck-next-bar'].classList.remove('hidden');
+    }, 360);
+  }
+
   function handleClassroomAction(action) {
     if (state.eventResolved || !state.currentEvent) return;
     state.eventResolved = true;
@@ -354,94 +404,10 @@
     const ev = state.currentEvent;
     const isBrat = ev.type === 'brat';
 
-    state.bossProgress++;
-
-    if (isBrat) {
-      state.stats.brats++;
-      state.lastPunishedBrat = ev;
-      recordCodex(ev.name, ev.quote, '💥 已教訓');
-      let replyText = '';
-      let mood = 'bonked';
-
-      if (action === 'chalk') {
-        Game.audio.playChalk();
-        // Flying chalk projectile
-        const chalk = document.createElement('div');
-        chalk.className = 'fx-chalk-missile';
-        el['projectile-layer'].appendChild(chalk);
-        replyText = pickRandom(Game.data.PUNISH_REPLIES.chalk);
-        mood = 'bonked';
-
-        setTimeout(() => {
-          triggerFlash('white');
-          triggerShake('lg');
-          el['student-avatar'].className = 'character-sprite anim-hit';
-          el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, mood);
-          spawnPopupText('咚！！爆頭！', 52, 38, '#FFD93D', 38);
-          spawnSparkles(['💥', '⭐', '💨']);
-        }, 170);
-      } else if (action === 'trashsquat') {
-        Game.audio.playBucket();
-        triggerFlash('white');
-        triggerShake('sm');
-        mood = 'trashsquat';
-        replyText = pickRandom(Game.data.PUNISH_REPLIES.trashsquat);
-        el['student-avatar'].className = 'character-sprite anim-bucket';
-        el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, mood);
-        spawnPopupText('垃圾桶旁半蹲！', 50, 36, '#80ED99', 34);
-        spawnSparkles(['🗑️', '💨', '💦']);
-      } else if (action === 'roastback') {
-        Game.audio.playRoastCrit(true);
-        setSpeedlines(true, false);
-        triggerFlash('red');
-        triggerShake('lg');
-        mood = 'roasted';
-        replyText = ev.roastBack;
-        el['student-avatar'].className = 'character-sprite anim-roast';
-        el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, mood);
-        spawnPopupText(ev.sfxWord || '嗆爆教做人！', 50, 38, '#FF4757', 38);
-        spawnSparkles(['🔥', '⚡', '💀']);
-      } else if (action === 'slapstudent') {
-        state.stats.slaps++;
-        Game.audio.playSlap(5);
-        triggerFlash('red');
-        triggerShake('lg');
-        mood = 'slapped';
-        replyText = pickRandom(Game.data.PUNISH_REPLIES.slapstudent);
-
-        // Slap Swipe Arc + Giant Red Comic Handprint right on the brat's cheek!
-        const arc = document.createElement('div');
-        arc.className = 'fx-slap-arc';
-        el['projectile-layer'].appendChild(arc);
-
-        const palm = document.createElement('div');
-        palm.className = 'fx-student-palm';
-        palm.innerHTML = Game.characters.getPalmMarkSVG();
-        el['projectile-layer'].appendChild(palm);
-
-        el['student-avatar'].className = 'character-sprite anim-slapped';
-        el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, mood);
-        spawnPopupText('啪！！清醒了沒！', 50, 36, '#FF4757', 38);
-        spawnSparkles(['💥', '⭐', '💫']);
-      }
-
-      el['teacher-tag'].textContent = '👩‍🏫 老師反擊！';
-      el['teacher-reply-text'].textContent = replyText;
-      el['teacher-banner'].classList.remove('hidden');
-      spawnComicReaction('punish', 1, 'classroom');
-
-      // Show Polite Apologizing Student in Bottom-Right Corner (always clear of teacher banner!)
-      setTimeout(() => {
-        if (!state.eventResolved || state.currentEvent !== ev) return;
-        const bannerH = el['teacher-banner'].offsetHeight || 96;
-        el['student-apology-corner'].style.bottom = `${bannerH + 18}px`;
-        el['student-apology-art'].innerHTML = Game.characters.getApologizingStudentSVG(ev.avatar);
-        el['student-apology-text'].textContent = ev.apology;
-        el['student-apology-corner'].classList.remove('hidden');
-      }, 620);
-    } else {
+    if (!isBrat) {
       // ANGEL REWARD!
       state.stats.angels++;
+      state.bossProgress++;
       recordCodex(ev.name, ev.quote, '⭐ 已獎勵');
       Game.audio.playReward();
       triggerFlash('gold');
@@ -461,30 +427,294 @@
       el['teacher-tag'].textContent = '💖 老師大力獎勵！';
       el['teacher-reply-text'].textContent = pickRandom(replyList);
       el['teacher-banner'].classList.remove('hidden');
-
       spawnComicReaction('reward', 2, 'classroom');
+      updateHud();
+
+      setTimeout(() => {
+        el['deck-punish'].classList.add('hidden');
+        el['deck-reward'].classList.add('hidden');
+        if (state.bossProgress >= BOSS_THRESHOLD) {
+          el['btn-next-student'].textContent = '⚠️ 走廊傳來高跟鞋聲…（恐龍家長來襲！）';
+          el['btn-next-student'].classList.remove('btn-yellow');
+          el['btn-next-student'].classList.add('btn-red');
+        } else {
+          el['btn-next-student'].textContent = '👉 好療癒！下一節課繼續！';
+          el['btn-next-student'].classList.remove('btn-red');
+          el['btn-next-student'].classList.add('btn-yellow');
+        }
+        el['deck-next-bar'].classList.remove('hidden');
+      }, 360);
+      return;
     }
 
-    updateHud();
+    // ==================== BRAT PUNISHMENTS ====================
+    if (action === 'special' && ev.special) {
+      const sp = ev.special;
 
-    // Show Next Button smoothly
-    setTimeout(() => {
-      el['deck-punish'].classList.add('hidden');
-      el['deck-reward'].classList.add('hidden');
-      if (state.bossProgress >= BOSS_THRESHOLD) {
-        el['btn-next-student'].textContent = '⚠️ 走廊傳來高跟鞋聲…（恐龍家長來襲！）';
-        el['btn-next-student'].classList.remove('btn-yellow');
-        el['btn-next-student'].classList.add('btn-red');
-      } else {
-        el['btn-next-student'].textContent = '👉 爽啦！下一位同學進來！';
-        el['btn-next-student'].classList.remove('btn-red');
-        el['btn-next-student'].classList.add('btn-yellow');
+      // Interactive Mini-game 1: Angry Birds Chair Launch!
+      if (sp.id === 'chairlaunch') {
+        Game.audio.playClick();
+        Game.minigames.startChairLaunchGame(ev, (res) => {
+          triggerFlash('white');
+          triggerShake('lg');
+          spawnSparkles(['🪑', '🌿', '💥']);
+          finishBratResolution(
+            ev,
+            'chairlaunch',
+            `${sp.reply}（整張椅子飛出窗外 ${res.distance} 公尺墜落樹叢！）`,
+            'bonked',
+            'anim-hit',
+            sp.sfxWord,
+            '#FFD93D'
+          );
+        });
+        return;
       }
-      el['deck-next-bar'].classList.remove('hidden');
-    }, 360);
+
+      // Interactive Mini-game 2: PE Campus Map Draw-Route Run!
+      if (sp.id === 'maprun') {
+        Game.audio.playClick();
+        Game.minigames.startMapRunGame(ev, (res) => {
+          triggerFlash('white');
+          triggerShake('sm');
+          spawnSparkles(['💦', '🏁', '🏃']);
+          finishBratResolution(
+            ev,
+            'maprun',
+            `${sp.reply}（全校狂奔 ${res.meters} 公尺直接趴地吐舌頭！）`,
+            'roasted',
+            'anim-roast',
+            sp.sfxWord,
+            '#72EFDD'
+          );
+        });
+        return;
+      }
+
+      // Natural Science: High-Voltage Cartoon Electric Shock!
+      if (sp.id === 'electroshock') {
+        Game.audio.playZap();
+        triggerFlash('white');
+        triggerShake('lg');
+        const bolts = document.createElement('div');
+        bolts.className = 'fx-lightning-bolts';
+        el['projectile-layer'].appendChild(bolts);
+        el['student-avatar'].className = 'character-sprite anim-zapped';
+        el['student-avatar'].innerHTML = Game.characters.getStudentSVG(ev.avatar, 'zapped_xray');
+        spawnPopupText('⚡ 滋滋滋滋！！', 50, 34, '#72EFDD', 38);
+
+        setTimeout(() => {
+          bolts.remove();
+          triggerFlash('gold');
+          spawnSparkles(['⚡', '💨', '💥']);
+          finishBratResolution(ev, 'electroshock', sp.reply, 'zapped', 'anim-hit', sp.sfxWord, '#FFD93D');
+        }, 560);
+        return;
+      }
+
+      // Music: Soprano Recorder Head Bonk!
+      if (sp.id === 'recorderbonk') {
+        Game.audio.playRecorderBonk();
+        setTimeout(() => {
+          triggerFlash('white');
+          triggerShake('lg');
+          spawnSparkles(['🎵', '💫', '💥']);
+          finishBratResolution(ev, 'recorderbonk', sp.reply, 'recorderbonk', 'anim-hit', sp.sfxWord, '#FF9EBB');
+        }, 160);
+        return;
+      }
+
+      // Math: Giant Wooden Set Square Slam!
+      if (sp.id === 'setsquare') {
+        Game.audio.playCrash();
+        triggerFlash('white');
+        triggerShake('lg');
+        spawnSparkles(['📐', '💥', '⭐']);
+        finishBratResolution(ev, 'setsquare', sp.reply, 'setsquare', 'anim-hit', sp.sfxWord, '#FFD93D');
+        return;
+      }
+
+      // Social Studies: Supersonic Globe Spin!
+      if (sp.id === 'globespin') {
+        Game.audio.playSpinWhirl();
+        triggerFlash('white');
+        triggerShake('sm');
+        spawnSparkles(['🌍', '💫', '🌀']);
+        finishBratResolution(ev, 'globespin', sp.reply, 'globespin', 'anim-spin', sp.sfxWord, '#72EFDD');
+        return;
+      }
+
+      // Recess: Slap Brat Back With Their Own Sneaker!
+      if (sp.id === 'shoeslap') {
+        state.stats.slaps++;
+        Game.audio.playSlap(7);
+        triggerFlash('red');
+        triggerShake('lg');
+        const arc = document.createElement('div');
+        arc.className = 'fx-slap-arc';
+        el['projectile-layer'].appendChild(arc);
+        spawnSparkles(['👟', '💥', '⭐']);
+        finishBratResolution(ev, 'shoeslap', sp.reply, 'shoeslap', 'anim-slapped', sp.sfxWord, '#FF4757');
+        return;
+      }
+
+      // Crossing Guard: Yellow Flagpole Bonk!
+      if (sp.id === 'flagpole') {
+        Game.audio.playBucket();
+        triggerFlash('gold');
+        triggerShake('lg');
+        spawnSparkles(['🚩', '💥', '⭐']);
+        finishBratResolution(ev, 'flagpole', sp.reply, 'flagpole', 'anim-hit', sp.sfxWord, '#FFD93D');
+        return;
+      }
+
+      // Corridor Running: Spartan Kick Into Ecological Pond!
+      if (sp.id === 'ecopond') {
+        Game.audio.playSplashKick();
+        const shoe = document.createElement('div');
+        shoe.className = 'fx-kick-shoe';
+        shoe.textContent = '🦶';
+        el['projectile-layer'].appendChild(shoe);
+        setTimeout(() => {
+          const splash = document.createElement('div');
+          splash.className = 'fx-water-splash';
+          el['projectile-layer'].appendChild(splash);
+          triggerFlash('white');
+          triggerShake('lg');
+          spawnSparkles(['💦', '🐸', '🌿']);
+          finishBratResolution(ev, 'ecopond', sp.reply, 'ecopond', 'anim-bucket', sp.sfxWord, '#4CC9F0');
+        }, 210);
+        return;
+      }
+    }
+
+    // ==================== UNIVERSAL 3 MOVES: 丟板擦 / 搧耳光 / 用腳踹 ====================
+    if (action === 'eraser') {
+      Game.audio.playEraser();
+      const eraser = document.createElement('div');
+      eraser.className = 'fx-eraser-bomb';
+      el['projectile-layer'].appendChild(eraser);
+      setTimeout(() => {
+        const dust = document.createElement('div');
+        dust.className = 'fx-dust-cloud';
+        el['projectile-layer'].appendChild(dust);
+        triggerFlash('white');
+        triggerShake('lg');
+        finishBratResolution(
+          ev,
+          'eraser',
+          pickRandom(Game.data.PUNISH_REPLIES.eraser),
+          'eraser',
+          'anim-hit',
+          '粉筆灰核彈！',
+          '#FFFFFF'
+        );
+      }, 200);
+    } else if (action === 'slapstudent') {
+      state.stats.slaps++;
+      Game.audio.playSlap(5);
+      triggerFlash('red');
+      triggerShake('lg');
+      const arc = document.createElement('div');
+      arc.className = 'fx-slap-arc';
+      el['projectile-layer'].appendChild(arc);
+      const palm = document.createElement('div');
+      palm.className = 'fx-student-palm';
+      palm.innerHTML = Game.characters.getPalmMarkSVG();
+      el['projectile-layer'].appendChild(palm);
+      spawnSparkles(['💥', '⭐', '💫']);
+      finishBratResolution(
+        ev,
+        'slapstudent',
+        pickRandom(Game.data.PUNISH_REPLIES.slapstudent),
+        'slapped',
+        'anim-slapped',
+        '啪！！清醒了沒！',
+        '#FF4757'
+      );
+    } else if (action === 'kickstudent') {
+      Game.audio.playKick();
+      triggerFlash('red');
+      triggerShake('lg');
+      const shoe = document.createElement('div');
+      shoe.className = 'fx-kick-shoe';
+      shoe.textContent = '🦶';
+      el['projectile-layer'].appendChild(shoe);
+      spawnSparkles(['💥', '👟', '⭐']);
+      finishBratResolution(
+        ev,
+        'kickstudent',
+        pickRandom(Game.data.PUNISH_REPLIES.kickstudent),
+        'kicked',
+        'anim-kicked',
+        '飛天一腳！！砰！',
+        '#FF8C42'
+      );
+    }
   }
 
-  // ==================== BOSS BATTLE SYSTEM ====================
+  // ==================== SCHEDULE QUICK-PICKER MODAL ====================
+  function openScheduleModal() {
+    Game.audio.playClick();
+    const grid = el['schedule-grid'];
+    grid.innerHTML = '';
+
+    Game.data.BRAT_EVENTS.forEach((ev) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'schedule-item-btn';
+      btn.innerHTML = `
+        <span class="sch-subject">${ev.subject}</span>
+        <span class="sch-title">${ev.shortTitle}</span>
+        <span class="sch-move">${ev.special.icon} ${ev.special.title}</span>
+      `;
+      btn.addEventListener('click', () => {
+        Game.audio.playClick();
+        el['modal-schedule'].classList.add('hidden');
+        showScreen('screen-classroom');
+        loadStudentEvent(ev);
+      });
+      grid.appendChild(btn);
+    });
+
+    // Bonus quick jump cards for Angel & Dino Boss!
+    const angelBtn = document.createElement('button');
+    angelBtn.type = 'button';
+    angelBtn.className = 'schedule-item-btn';
+    angelBtn.style.background = '#e0fbfc';
+    angelBtn.innerHTML = `
+      <span class="sch-subject">✨ 治癒時刻</span>
+      <span class="sch-title">暖心天使乖寶寶</span>
+      <span class="sch-move">⭐ 頒發榮譽金卡</span>
+    `;
+    angelBtn.addEventListener('click', () => {
+      Game.audio.playClick();
+      el['modal-schedule'].classList.add('hidden');
+      showScreen('screen-classroom');
+      loadStudentEvent(pickRandom(Game.data.ANGEL_EVENTS));
+    });
+    grid.appendChild(angelBtn);
+
+    const bossBtn = document.createElement('button');
+    bossBtn.type = 'button';
+    bossBtn.className = 'schedule-item-btn';
+    bossBtn.style.background = '#ffe5ec';
+    bossBtn.innerHTML = `
+      <span class="sch-subject">🦖 魔王對決</span>
+      <span class="sch-title">召喚恐龍家長</span>
+      <span class="sch-move">👋 9秒耳光＋拖椅暴走</span>
+    `;
+    bossBtn.addEventListener('click', () => {
+      Game.audio.playClick();
+      el['modal-schedule'].classList.add('hidden');
+      triggerBossIntro();
+    });
+    grid.appendChild(bossBtn);
+
+    el['modal-schedule'].classList.remove('hidden');
+  }
+
+  // ==================== BOSS BATTLE SYSTEM (3 PHASES!) ====================
   function triggerBossIntro() {
     setSpeedlines(false);
     clearComicReactions();
@@ -511,12 +741,14 @@
     state.teacherRage = 0;
     state.bossPhase = 'roast';
     state.slapCount = 0;
+    state.slapUnlockedChimePlayed = false;
 
     el['boss-name-label'].textContent = `🦖 ${boss.name}・厚臉皮裝甲`;
     el['boss-speech-wrap'].classList.remove('hidden');
     el['slap-hud'].classList.add('hidden');
     el['boss-roast-banner'].classList.add('hidden');
     el['boss-slap-trigger'].classList.add('hidden');
+    el['boss-drag-trigger'].classList.add('hidden');
     el['boss-victory-box'].classList.add('hidden');
     el['boss-victory-apologies'].classList.add('hidden');
     el['boss-deck'].classList.remove('hidden');
@@ -559,7 +791,6 @@
 
   function handleRoastChoice(opt) {
     if (state.bossPhase !== 'roast') return;
-    // Lock buttons briefly during reaction
     el['boss-roast-options'].querySelectorAll('button').forEach((b) => {
       b.disabled = true;
     });
@@ -572,12 +803,10 @@
     triggerFlash(isCrit ? 'red' : 'white');
     setSpeedlines(true, isCrit);
 
-    // Update HP & Rage
     state.bossHp = Math.max(0, state.bossHp - 50);
     state.teacherRage = Math.min(100, state.teacherRage + 50);
     updateBossBars();
 
-    // Boss Shocked Reaction!
     el['boss-avatar'].innerHTML = Game.characters.getBossSVG(boss.id, 'shocked', 0);
     el['boss-quote'].textContent = opt.bossReact;
     el['roast-crit-tag'].textContent = isCrit ? '💥 證據暴擊 200%！！厚臉皮碎裂！' : '🔥 犀利打臉！臉皮龜裂！';
@@ -593,17 +822,16 @@
       if (state.bossRoundIdx < boss.rounds.length) {
         renderBossRound();
       } else {
-        // Thick skin shattered -> Ready for PHYSICAL SLAP PHASE!
         state.bossPhase = 'ready';
         el['boss-roast-options'].classList.add('hidden');
         el['boss-slap-trigger'].classList.remove('hidden');
         setSpeedlines(true, true);
         spawnPopupText('⚡ 怒氣 100% MAX！', 50, 34, '#FFD93D', 36);
       }
-    }, 1550);
+    }, 1500);
   }
 
-  // ==================== PHASE 2: SWIPE-TO-SLAP ENGINE ====================
+  // ==================== PHASE 2: 9-SECOND SWIPE-TO-SLAP ENGINE ====================
   const trailPoints = [];
   let pointerActive = false;
   let lastSwipeX = 0;
@@ -627,7 +855,6 @@
     ctx.clearRect(0, 0, rect.width, rect.height);
 
     const now = performance.now();
-    // Keep points younger than 180ms
     while (trailPoints.length && now - trailPoints[0].t > 180) {
       trailPoints.shift();
     }
@@ -660,9 +887,20 @@
     }
   }
 
+  function updateSlapGoalPill() {
+    if (state.slapCount >= SLAP_DRAG_GOAL) {
+      el['slap-goal-pill'].textContent = `🔥 已達 ${SLAP_DRAG_GOAL} 下！解鎖【🪑 綁椅子校園大暴走】！！`;
+      el['slap-goal-pill'].classList.add('unlocked');
+    } else {
+      el['slap-goal-pill'].textContent = `🎯 達 ${SLAP_DRAG_GOAL} 下解鎖【綁椅子校園拖行暴走】 (${state.slapCount} / ${SLAP_DRAG_GOAL})`;
+      el['slap-goal-pill'].classList.remove('unlocked');
+    }
+  }
+
   function startSlapPhase() {
     state.bossPhase = 'slap';
     state.slapCount = 0;
+    state.slapUnlockedChimePlayed = false;
     state.slapTimeLeft = SLAP_DURATION_SEC;
     trailPoints.length = 0;
 
@@ -674,6 +912,7 @@
     el['boss-arena'].classList.add('slap-active');
     el['slap-count-num'].textContent = '0';
     el['slap-timer-num'].textContent = SLAP_DURATION_SEC.toFixed(1);
+    updateSlapGoalPill();
 
     setSpeedlines(true, true);
     resizeSlapCanvas();
@@ -697,27 +936,30 @@
   function executeSlap(dir, localX, localY) {
     if (state.bossPhase !== 'slap') return;
     const now = performance.now();
-    // Prevent accidental double-fire within 65ms
-    if (now - state.lastSlapTime < 65) return;
+    if (now - state.lastSlapTime < 55) return;
     state.lastSlapTime = now;
 
     state.slapCount++;
     state.stats.slaps++;
     el['slap-count-num'].textContent = state.slapCount;
+    updateSlapGoalPill();
 
-    // Audio & Juice
+    if (state.slapCount >= SLAP_DRAG_GOAL && !state.slapUnlockedChimePlayed) {
+      state.slapUnlockedChimePlayed = true;
+      Game.audio.playReward();
+      spawnPopupText('🪑 拖椅暴走已解鎖！！', 50, 26, '#FFD93D', 32);
+    }
+
     Game.audio.playSlap(state.slapCount);
     triggerShake('lg');
     triggerFlash(state.slapCount % 2 === 0 ? 'red' : 'white');
 
-    // Update Boss SVG to swollen slapped expression!
     el['boss-avatar'].innerHTML = Game.characters.getBossSVG(
       state.activeBoss.id,
       'slapped',
       state.slapCount
     );
 
-    // Snap face left or right
     const slapClass = dir >= 0 ? 'slap-right' : 'slap-left';
     el['boss-avatar'].classList.remove('slap-left', 'slap-right');
     void el['boss-avatar'].offsetWidth;
@@ -726,9 +968,8 @@
       if (state.bossPhase === 'slap') {
         el['boss-avatar'].classList.remove('slap-left', 'slap-right');
       }
-    }, 120);
+    }, 115);
 
-    // Stamp Bright Red Comic Palm Print!
     const mark = document.createElement('div');
     mark.className = 'palm-mark';
     mark.innerHTML = Game.characters.getPalmMarkSVG();
@@ -743,7 +984,6 @@
       el['slap-marks-layer'].firstChild.remove();
     }
 
-    // Comic Onomatopoeia Pop
     const words = ['啪！！', '超爽！！', '醒了沒！！', '啪啪啪！！', '如來神掌！', '這掌算我的！'];
     const word = state.slapCount >= 10 && state.slapCount % 5 === 0
       ? `🔥 ${state.slapCount} 連環巴掌！！`
@@ -751,29 +991,55 @@
     spawnPopupText(
       word,
       38 + Math.random() * 24,
-      24 + Math.random() * 18,
+      28 + Math.random() * 16,
       state.slapCount % 2 === 0 ? '#FFD93D' : '#FF4757',
-      32 + Math.min(12, state.slapCount)
+      32 + Math.min(10, state.slapCount)
     );
 
-    if (state.slapCount === 1 || state.slapCount % 3 === 0) {
+    if (state.slapCount === 1 || state.slapCount % 4 === 0) {
       spawnComicReaction('slap', 1, 'slap');
     }
   }
 
   function finishSlapPhase() {
-    state.bossPhase = 'victory';
     pointerActive = false;
     el['slap-hud'].classList.add('hidden');
     el['boss-arena'].classList.remove('slap-active');
 
-    // Guarantee at least 1 mighty finishing slap even if player didn't touch!
+    // Check if player hit >= 15 slaps -> UNLOCK PHASE 3: CAMPUS CHAIR DRAG RAMPAGE!
+    if (state.slapCount >= SLAP_DRAG_GOAL) {
+      state.bossPhase = 'dragready';
+      Game.audio.playRoastCrit(true);
+      triggerFlash('gold');
+      triggerShake('lg');
+      el['boss-deck'].classList.remove('hidden');
+      el['boss-drag-trigger'].classList.remove('hidden');
+      spawnPopupText('🪑 強制綁上椅子！！', 50, 36, '#FFD93D', 38);
+      return;
+    }
+
+    // < 15 slaps -> Classic KO launch out of school gate!
+    showBossVictory(false, null);
+  }
+
+  function startBossChairDragPhase() {
+    state.bossPhase = 'drag';
+    el['boss-drag-trigger'].classList.add('hidden');
+    el['slap-marks-layer'].innerHTML = '';
+    setSpeedlines(false);
+
+    Game.minigames.startBossChairDragGame(state.activeBoss, (dragStats) => {
+      showBossVictory(true, dragStats);
+    });
+  }
+
+  function showBossVictory(didDrag, dragStats) {
+    state.bossPhase = 'victory';
     const totalSlaps = Math.max(1, state.slapCount);
     if (state.slapCount === 0) {
       state.stats.slaps++;
     }
 
-    // ULTIMATE KO LAUNCH!
     Game.audio.playBossKO();
     triggerFlash('gold');
     triggerShake('lg');
@@ -782,31 +1048,41 @@
     el['boss-avatar'].classList.remove('slap-left', 'slap-right');
     el['boss-avatar'].classList.add('boss-ko-fly');
 
-    spawnPopupText('🌟 轟出校門！！', 50, 38, '#FFD93D', 42);
-    spawnComicReaction('slap', 2, 'slap');
+    spawnPopupText(didDrag ? '🏆 校園拖行大成功！！' : '🌟 轟出校門！！', 50, 36, '#FFD93D', 38);
+    spawnComicReaction('slap', 1, 'slap');
 
     state.stats.bosses++;
     state.lastDefeatedBoss = state.activeBoss;
-    recordCodex(
-      `🦖 ${state.activeBoss.name}`,
-      `被老師怒嗆後，狂賞 ${totalSlaps} 記耳光轟飛出校門！`,
-      '🏆 已超渡'
-    );
+    state.lastBossWasDragged = !!didDrag;
+
+    const codexNote = didDrag
+      ? `狂賞 ${totalSlaps} 記耳光後綁上椅子拖遍校園（撞牆 ${dragStats.wallHits} 次、被野孩子撞 ${dragStats.kidHits} 次）！`
+      : `被老師怒嗆後，狂賞 ${totalSlaps} 記耳光轟飛出校門！`;
+    recordCodex(`🦖 ${state.activeBoss.name}`, codexNote, didDrag ? '🪑 拖椅超渡' : '🏆 已超渡');
 
     setTimeout(() => {
       setSpeedlines(false);
       el['boss-deck'].classList.remove('hidden');
-      el['boss-victory-text'].textContent =
-        `共賞了 ${totalSlaps} 記響亮耳光！${state.activeBoss.koMessage}`;
+      if (didDrag) {
+        el['boss-victory-text'].textContent =
+          `狂賞 ${totalSlaps} 記耳光＋綁椅拖行校園（撞牆 ${dragStats.wallHits} 次、被野孩子撞飛 ${dragStats.kidHits} 次）！${state.activeBoss.dragKoMessage}`;
+      } else {
+        el['boss-victory-text'].textContent =
+          `共賞了 ${totalSlaps} 記響亮耳光！${state.activeBoss.koMessage}（💡 下次 9 秒內搧滿 ${SLAP_DRAG_GOAL} 下可解鎖「綁椅子校園拖行大暴走」！）`;
+      }
       el['boss-victory-box'].classList.remove('hidden');
 
-      // Show Polite Apologizing Parent (and Disciplined Student if any!) in the bottom corners!
-      el['victory-parent-apology-art'].innerHTML = Game.characters.getApologizingBossSVG(state.activeBoss.id);
+      // Show Ultra-Battered Apologizing Parent & Disciplined Student in the bottom corners!
+      el['victory-parent-apology-art'].innerHTML = Game.characters.getApologizingBossSVG(
+        state.activeBoss.id,
+        didDrag
+      );
       el['victory-parent-apology-text'].textContent = state.activeBoss.apology;
 
       if (state.lastPunishedBrat) {
         el['victory-student-apology-art'].innerHTML = Game.characters.getApologizingStudentSVG(
-          state.lastPunishedBrat.avatar
+          state.lastPunishedBrat.avatar,
+          state.lastPunishedInjury
         );
         el['victory-student-apology-text'].textContent = state.lastPunishedBrat.apology;
         el['victory-student-corner'].classList.remove('hidden');
@@ -814,10 +1090,10 @@
         el['victory-student-corner'].classList.add('hidden');
       }
       el['boss-victory-apologies'].classList.remove('hidden');
-    }, 850);
+    }, 820);
   }
 
-  // Pointer Listeners for Slap Arena (Mobile Touch + Desktop Mouse)
+  // Pointer Listeners for Slap Arena
   function bindSlapControls() {
     const arena = el['boss-arena'];
 
@@ -850,8 +1126,7 @@
       const dist = Math.hypot(dx, dy);
       swipeMovedDistance += dist;
 
-      // Trigger slap whenever swipe crosses 44px threshold!
-      if (Math.abs(dx) >= 44 || dist >= 64) {
+      if (Math.abs(dx) >= 40 || dist >= 58) {
         const dir = dx !== 0 ? Math.sign(dx) : state.slapAltDir;
         state.slapAltDir = -dir;
         executeSlap(dir, pos.x, pos.y);
@@ -863,7 +1138,6 @@
     const endPointer = (e) => {
       if (!pointerActive) return;
       pointerActive = false;
-      // Fallback: if player quickly tapped the boss face without swiping, still reward with a crisp slap!
       if (state.bossPhase === 'slap' && swipeMovedDistance < 28) {
         const pos = getLocalPos(e);
         state.slapAltDir *= -1;
@@ -879,7 +1153,7 @@
   function getSharePayload() {
     const url = global.location.href;
     const text =
-      '《教室無雙：老師不忍了！》🔥 現實不能對白目學生丟粉筆、搧恐龍家長耳光，來這裡通通加倍奉還！免下載手機點開就能玩 👉';
+      '《教室無雙：老師不忍了！》🔥 彈射屁孩椅子、畫校園地圖罰跑、十萬伏特電擊、踢下生態池、還能狂搧恐龍家長耳光再綁椅子拖去撞牆！免下載手機點開就能玩 👉';
     return { title: '教室無雙：老師不忍了！', text, url };
   }
 
@@ -915,7 +1189,6 @@
       }
     });
 
-    // Direct LINE Share
     el['btn-share-line'].addEventListener('click', () => {
       Game.audio.playClick();
       const { text, url } = getSharePayload();
@@ -925,7 +1198,6 @@
       global.open(lineUrl, '_blank', 'noopener,noreferrer');
     });
 
-    // Mobile Native Web Share API
     el['btn-share-native'].addEventListener('click', async () => {
       Game.audio.playClick();
       if (!navigator.share) return;
@@ -935,7 +1207,6 @@
       } catch (_) {}
     });
 
-    // Copy Link + Funny Text
     el['btn-share-copy'].addEventListener('click', async () => {
       Game.audio.playClick();
       const { text, url } = getSharePayload();
@@ -970,7 +1241,7 @@
 
     const list = el['codex-list'];
     if (!state.codexLog.length) {
-      list.innerHTML = '<div class="codex-entry">還沒開始教訓學生呢，快回教室拿粉筆！</div>';
+      list.innerHTML = '<div class="codex-entry">還沒開始教訓學生呢，快回教室開打！</div>';
     } else {
       list.innerHTML = state.codexLog
         .map(
@@ -985,23 +1256,25 @@
         )
         .join('');
     }
-    // Show Polite Bowing Apology Corner Footer in Codex if any brat or boss has been disciplined
+
     if (state.lastPunishedBrat || state.lastDefeatedBoss) {
       let charsHtml = '';
       if (state.lastPunishedBrat) {
         charsHtml += `<div class="codex-mini-art">${Game.characters.getApologizingStudentSVG(
-          state.lastPunishedBrat.avatar
+          state.lastPunishedBrat.avatar,
+          state.lastPunishedInjury
         )}</div>`;
       }
       if (state.lastDefeatedBoss) {
         charsHtml += `<div class="codex-mini-art">${Game.characters.getApologizingBossSVG(
-          state.lastDefeatedBoss.id
+          state.lastDefeatedBoss.id,
+          state.lastBossWasDragged
         )}</div>`;
       }
       el['codex-apology-chars'].innerHTML = charsHtml;
       el['codex-apology-line'].textContent =
         state.lastDefeatedBoss && state.lastPunishedBrat
-          ? '「老師對不起！我們母子／父子一起向您鞠躬賠罪，以後一定乖乖聽話！」'
+          ? '「嗚嗚老師對不起！我們鼻青臉腫一起跪地向您賠罪，以後絕對乖乖聽話！」'
           : state.lastDefeatedBoss
           ? state.lastDefeatedBoss.apology
           : state.lastPunishedBrat.apology;
@@ -1016,11 +1289,8 @@
   // ==================== INIT & EVENT BINDING ====================
   function init() {
     cacheDOM();
-
-    // Render Title Screen Hero SVG
     el['title-hero-art'].innerHTML = Game.characters.getTitleTeacherSVG();
 
-    // Start Game Button
     el['btn-start-game'].addEventListener('click', () => {
       Game.audio.init();
       Game.audio.playClick();
@@ -1028,14 +1298,12 @@
       loadNextStudent();
     });
 
-    // Classroom Action Buttons (Punish & Reward)
     document.querySelectorAll('.action-card').forEach((btn) => {
       btn.addEventListener('click', () => {
         handleClassroomAction(btn.dataset.action);
       });
     });
 
-    // Next Student / Boss Trigger Button
     el['btn-next-student'].addEventListener('click', () => {
       Game.audio.playClick();
       if (state.bossProgress >= BOSS_THRESHOLD) {
@@ -1047,7 +1315,17 @@
       }
     });
 
-    // Quick Summon Boss Button (Anytime instant catharsis!)
+    el['btn-open-schedule'].addEventListener('click', openScheduleModal);
+    el['btn-close-schedule'].addEventListener('click', () => {
+      Game.audio.playClick();
+      el['modal-schedule'].classList.add('hidden');
+    });
+    el['modal-schedule'].addEventListener('click', (e) => {
+      if (e.target === el['modal-schedule']) {
+        el['modal-schedule'].classList.add('hidden');
+      }
+    });
+
     el['btn-summon-boss'].addEventListener('click', () => {
       Game.audio.playClick();
       state.bossProgress = 0;
@@ -1055,26 +1333,27 @@
       triggerBossIntro();
     });
 
-    // Boss Intro -> Start Boss Fight
     el['btn-enter-boss'].addEventListener('click', () => {
       Game.audio.playClick();
       startBossBattle();
     });
 
-    // Start Slap Phase Button
     el['btn-start-slap'].addEventListener('click', () => {
       Game.audio.playRoastCrit(true);
       startSlapPhase();
     });
 
-    // Back to Classroom After Boss KO
+    el['btn-start-drag'].addEventListener('click', () => {
+      Game.audio.playClick();
+      startBossChairDragPhase();
+    });
+
     el['btn-back-classroom'].addEventListener('click', () => {
       Game.audio.playClick();
       showScreen('screen-classroom');
       loadNextStudent();
     });
 
-    // Codex Modal
     el['btn-open-codex'].addEventListener('click', openCodex);
     el['btn-close-codex'].addEventListener('click', () => {
       Game.audio.playClick();
@@ -1086,7 +1365,6 @@
       }
     });
 
-    // Sound Toggle
     el['btn-toggle-sound'].addEventListener('click', () => {
       const muted = Game.audio.toggleMute();
       el['btn-toggle-sound'].textContent = muted ? '🔇' : '🔊';

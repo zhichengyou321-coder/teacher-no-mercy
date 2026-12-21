@@ -389,6 +389,218 @@
 
       this.vibrate([80, 40, 140]);
     }
+
+    // 自然課：卡通高壓電擊滋滋聲！
+    playZap() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      for (let i = 0; i < 6; i++) {
+        const st = t + i * 0.085;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120 + (i % 2) * 180 + Math.random() * 90, st);
+        osc.frequency.linearRampToValueAtTime(480 + Math.random() * 240, st + 0.07);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.08);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(st);
+        osc.stop(st + 0.082);
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 2600;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.28, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      noise.connect(hp).connect(ng).connect(this.ctx.destination);
+      noise.start(t);
+      noise.stop(t + 0.56);
+      this.vibrate([50, 30, 50, 30, 70]);
+    }
+
+    // 音樂課：破音直笛「嗶——」＋塑膠敲頭「咚！」
+    playRecorderBonk() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      // Squeaky off-key recorder screech
+      const rec = this.ctx.createOscillator();
+      const rg = this.ctx.createGain();
+      rec.type = 'sine';
+      rec.frequency.setValueAtTime(1380, t);
+      rec.frequency.linearRampToValueAtTime(1690, t + 0.09);
+      rec.frequency.linearRampToValueAtTime(1210, t + 0.16);
+      rg.gain.setValueAtTime(0.22, t);
+      rg.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      rec.connect(rg).connect(this.ctx.destination);
+      rec.start(t);
+      rec.stop(t + 0.18);
+
+      // Hollow plastic BONK!
+      const bonk = this.ctx.createOscillator();
+      const bg = this.ctx.createGain();
+      bonk.type = 'triangle';
+      bonk.frequency.setValueAtTime(460, t + 0.16);
+      bonk.frequency.exponentialRampToValueAtTime(135, t + 0.3);
+      bg.gain.setValueAtTime(0.5, t + 0.16);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+      bonk.connect(bg).connect(this.ctx.destination);
+      bonk.start(t + 0.16);
+      bonk.stop(t + 0.35);
+      this.vibrate([30, 60, 60]);
+    }
+
+    // 用腳踹：破風重踹！
+    playKick() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const thud = this.ctx.createOscillator();
+      const tg = this.ctx.createGain();
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(175, t);
+      thud.frequency.exponentialRampToValueAtTime(38, t + 0.24);
+      tg.gain.setValueAtTime(0.6, t);
+      tg.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      thud.connect(tg).connect(this.ctx.destination);
+      thud.start(t);
+      thud.stop(t + 0.28);
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(900, t);
+      bp.frequency.exponentialRampToValueAtTime(240, t + 0.16);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.42, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      noise.connect(bp).connect(ng).connect(this.ctx.destination);
+      noise.start(t);
+      noise.stop(t + 0.19);
+      this.vibrate([60, 30, 60]);
+    }
+
+    // 生態池：一腳踹下水＋噗通大水花！
+    playSplashKick() {
+      if (!this._ready()) return;
+      this.playKick();
+      const t = this.ctx.currentTime + 0.18;
+      // Water splash rush
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1200, t);
+      bp.frequency.exponentialRampToValueAtTime(380, t + 0.52);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.45, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      noise.connect(bp).connect(ng).connect(this.ctx.destination);
+      noise.start(t);
+      noise.stop(t + 0.58);
+
+      // Comedic bubbles bloop-bloop
+      [320, 440, 580].forEach((f, idx) => {
+        const st = t + 0.12 + idx * 0.09;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, st);
+        o.frequency.exponentialRampToValueAtTime(f * 1.6, st + 0.07);
+        g.gain.setValueAtTime(0.18, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.08);
+        o.connect(g).connect(this.ctx.destination);
+        o.start(st);
+        o.stop(st + 0.085);
+      });
+    }
+
+    // Angry Birds 彈弓彈射！
+    playSlingshotRelease() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const twang = this.ctx.createOscillator();
+      const tg = this.ctx.createGain();
+      twang.type = 'triangle';
+      twang.frequency.setValueAtTime(140, t);
+      twang.frequency.exponentialRampToValueAtTime(520, t + 0.12);
+      twang.frequency.exponentialRampToValueAtTime(220, t + 0.28);
+      tg.gain.setValueAtTime(0.36, t);
+      tg.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      twang.connect(tg).connect(this.ctx.destination);
+      twang.start(t);
+      twang.stop(t + 0.31);
+      this.vibrate(50);
+    }
+
+    // 撞牆／撞障礙物重擊！
+    playCrash() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const boom = this.ctx.createOscillator();
+      const bg = this.ctx.createGain();
+      boom.type = 'sawtooth';
+      boom.frequency.setValueAtTime(150, t);
+      boom.frequency.exponentialRampToValueAtTime(36, t + 0.18);
+      bg.gain.setValueAtTime(0.42, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      boom.connect(bg).connect(this.ctx.destination);
+      boom.start(t);
+      boom.stop(t + 0.21);
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = this.noiseBuffer;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1400;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.36, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      noise.connect(lp).connect(ng).connect(this.ctx.destination);
+      noise.start(t);
+      noise.stop(t + 0.17);
+      this.vibrate(45);
+    }
+
+    // 野孩子衝撞彈飛！
+    playKidCollide() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const boing = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      boing.type = 'sine';
+      boing.frequency.setValueAtTime(280, t);
+      boing.frequency.exponentialRampToValueAtTime(740, t + 0.14);
+      boing.frequency.exponentialRampToValueAtTime(360, t + 0.25);
+      g.gain.setValueAtTime(0.3, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.27);
+      boing.connect(g).connect(this.ctx.destination);
+      boing.start(t);
+      boing.stop(t + 0.28);
+      this.vibrate(35);
+    }
+
+    // 地球儀轉到頭暈目眩！
+    playSpinWhirl() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(300, t);
+      osc.frequency.linearRampToValueAtTime(780, t + 0.15);
+      osc.frequency.linearRampToValueAtTime(340, t + 0.3);
+      osc.frequency.linearRampToValueAtTime(860, t + 0.45);
+      osc.frequency.linearRampToValueAtTime(220, t + 0.62);
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.66);
+      this.vibrate([30, 30, 60]);
+    }
   }
 
   Game.audio = new SoundFX();

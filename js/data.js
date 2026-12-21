@@ -3,150 +3,206 @@
 
   const Game = (global.Game = global.Game || {});
 
-  const PERIODS = [
-    '第 1 節・國語課',
-    '第 2 節・數學課',
-    '第 3 節・自然課',
-    '第 4 節・社會課',
-    '午休・崩潰時刻',
-    '第 5 節・生活課',
-    '第 6 節・綜合課',
-    '放學前・聯絡簿地獄'
-  ];
-
-  // ==================== 白目學生事件池 ====================
+  // ==================== 6 大科目 ＋ 3 大校園突發情境 ====================
   const BRAT_EVENTS = [
     {
-      id: 'brat_go_back',
+      id: 'subj_chinese_chair',
       type: 'brat',
+      subject: '📖 國語課',
+      shortTitle: '上課不好好坐椅子',
       name: '五年三班・欠揍王阿凱',
-      desk: '📱 ✈️ 🖍️',
-      quote: '「老師你吵屁喔？一直唸唸唸，你怎麼不滾回去啦！」',
+      desk: '📖 ✏️ 🪑',
+      quote: '「老師你吵屁喔？椅子我就是要翹兩隻腳晃來晃去，不爽你怎麼不滾回去啦！」',
       avatar: { hairStyle: 'spiky', hairColor: '#1A1A2E', shirtColor: '#FF6B6B', variant: 0 },
-      roastBack: '「你才給我閉上你那張臭嘴！講話像沒家教的小流氓，滾回幼稚園重新學怎麼當人再來跟我說話！」',
-      apology: '「老師對不起！剛才是我太沒禮貌，以後一定乖乖坐好聽您上課…」',
-      sfxWord: '嗆爆教做人！'
+      special: {
+        id: 'chairlaunch',
+        icon: '🪑',
+        title: '拖曳彈射椅子',
+        desc: '像憤怒鳥彈出教室！',
+        isMinigame: true,
+        reply: '「喜歡晃椅子是吧？老師直接拉滿弓，把你連人帶椅彈出教室窗外看風景！」',
+        sfxWord: '飛出教室！！'
+      },
+      apology: '「老師對不起嗚嗚…我剛從窗外樹叢爬回來，以後保證屁股黏在椅子上…」'
     },
     {
-      id: 'brat_salary',
+      id: 'subj_pe_run',
       type: 'brat',
-      name: '六年二班・目中無人小豪',
-      desk: '🎮 🃏 🥤',
-      quote: '「干你屁事喔？我爸說你只是領死薪水的，憑什麼管我啦！」',
+      subject: '🏃 體育課',
+      shortTitle: '操場故意搗蛋',
+      name: '六年二班・搗蛋王小豪',
+      desk: '⚽ 🏀 🥤',
+      quote: '「干你屁事喔？熱身操無聊死了，我就愛亂踢躲避球砸同學搗蛋怎樣！」',
       avatar: { hairStyle: 'bowl', hairColor: '#3D2B1F', shirtColor: '#4EA8DE', variant: 1 },
-      roastBack: '「我領薪水至少靠自己本事！你考 12 分只會靠爸還敢在這邊大呼小叫？等你能自己賺一塊錢再來跟我囂張！」',
-      apology: '「老師非常抱歉！是我目中無人，回去一定好好讀書不靠爸了…」',
-      sfxWord: '社會性死亡！'
+      special: {
+        id: 'maprun',
+        icon: '🗺️',
+        title: '畫地圖罰跑全校',
+        desc: '手指畫路線叫他跑完！',
+        isMinigame: true,
+        reply: '「體力這麼過剩是吧？老師親手幫你規劃 VIP 全校馬拉松路線，給我跑完！」',
+        sfxWord: '跑到腿軟！！'
+      },
+      apology: '「哈…哈…老師我錯了…腳快斷掉了，以後體育課一定乖乖做操嗚嗚…」'
     },
     {
-      id: 'brat_homework',
+      id: 'subj_science_zap',
       type: 'brat',
-      name: '四年一班・頂嘴怪阿軒',
-      desk: '🧻 🦖 ✏️',
-      quote: '「靠北喔！這題那麼難誰會寫啦！你自己去寫啊白痴喔！」',
+      subject: '🔬 自然課',
+      shortTitle: '亂玩實驗器材',
+      name: '四年一班・手賤怪阿軒',
+      desk: '🧪 🔋 🔌',
+      quote: '「靠北喔管那麼多！這組電線跟實驗器材看起來超好玩，亂接一下會死喔！」',
       avatar: { hairStyle: 'spiky', hairColor: '#2B2D42', shirtColor: '#FF9F1C', variant: 0 },
-      roastBack: '「題目不會寫還敢罵老師白痴？腦袋長在脖子上是用來裝飾的嗎？沒本事就乖乖閉嘴聽課，裝什麼老大！」',
-      apology: '「老師真對不起！剛才不該罵髒話頂嘴，這題我馬上乖乖訂正…」',
-      sfxWord: '直接閉嘴！'
+      special: {
+        id: 'electroshock',
+        icon: '⚡',
+        title: '高壓放電電爆他',
+        desc: '十萬伏特電出爆炸頭',
+        isMinigame: false,
+        reply: '「這麼愛玩電線？老師親自開啟十萬伏特高壓教學，直接幫你免費燙一顆冒煙爆炸頭！」',
+        sfxWord: '滋滋滋！！十萬伏特！'
+      },
+      apology: '「咳咳…老師對不起…我的頭髮都在冒煙了，再也不敢亂碰自然實驗器材…」'
     },
     {
-      id: 'brat_contactbook',
+      id: 'subj_music_recorder',
       type: 'brat',
-      name: '五年一班・擺爛姐小晴',
-      desk: '💄 🪞 🍬',
-      quote: '「哩洗勒靠喔？我就不交聯絡簿啊，不然咬我啊，有種叫我媽來！」',
+      subject: '🎵 音樂課',
+      shortTitle: '亂吹直笛魔音穿腦',
+      name: '五年一班・魔音姐小晴',
+      desk: '🎵 🎼 📢',
+      quote: '「嗶——嗶——！爽啦我就愛亂吹破音直笛！吵到你喔？那你滾出去不要教啊！」',
       avatar: { hairStyle: 'pigtails', hairColor: '#4A2C2A', shirtColor: '#FF758F', variant: 1 },
-      roastBack: '「囂張什麼？聯絡簿都管不好還敢跟老師嗆聲？不用等妳叫，我現在就把妳罵髒話的嘴臉錄下來請妳媽全校欣賞！」',
-      apology: '「老師對不起啦！聯絡簿我以後每天準時交，千萬別給媽媽看錄影…」',
-      sfxWord: '當場社死！'
+      special: {
+        id: 'recorderbonk',
+        icon: '🎵',
+        title: '拿直笛直接敲頭',
+        desc: '物理校正你的音準',
+        isMinigame: false,
+        reply: '「吹成這樣簡直謀殺全班耳膜！老師拿你這支直笛直接幫你敲醒絕對音感！咚！！」',
+        sfxWord: '咚！！音準校正！'
+      },
+      apology: '「嗚嗚老師對不起…頭好腫…我以後一定照樂譜乖乖吹小星星…」'
     },
     {
-      id: 'brat_sleep',
+      id: 'subj_math_triangle',
       type: 'brat',
-      name: '六年五班・起床氣大雄',
-      desk: '💤 🎧 🍟',
-      quote: '「媽的，講話小聲一點會死喔？吵到我睡覺了啦，滾邊去！」',
+      subject: '📐 數學課',
+      shortTitle: '亂射三角板不寫題',
+      name: '六年五班・擺爛王大雄',
+      desk: '📐 📏 ✏️',
+      quote: '「媽的這題幾何誰會寫啦！白痴才算面積，三角板拿來當飛鏢射比較爽啦！」',
       avatar: { hairStyle: 'curly', hairColor: '#1A1A2E', shirtColor: '#6C757D', variant: 0 },
-      roastBack: '「你以為教室是你家床鋪喔？想睡死不會滾回家躺？再敢對我飆一句髒話，老師讓你整節課站著睜大眼清醒到放學！」',
-      apology: '「老師對不起！我徹底清醒了，上課絕對不再趴著睡覺了…」',
-      sfxWord: '瞬間醒腦！'
+      special: {
+        id: 'setsquare',
+        icon: '📐',
+        title: '巨型三角板鎮壓',
+        desc: '90度直角從天而降',
+        isMinigame: false,
+        reply: '「不認識直角是吧？吃我一記黑板專用巨無霸木製大三角板，讓你親自感受 90 度的重量！」',
+        sfxWord: '90° 正義鎮壓！'
+      },
+      apology: '「老師非常抱歉！我現在完全記住直角是 90 度了，算式馬上補完…」'
     },
     {
-      id: 'brat_penclick',
+      id: 'subj_social_globe',
       type: 'brat',
-      name: '四年三班・噪音製造機小傑',
-      desk: '🖊️ 🥁 🤖',
-      quote: '「爽啦我就愛按原子筆！吵到你喔？那你滾出去不要教啊！」',
+      subject: '🌍 社會課',
+      shortTitle: '亂塗地圖吵鬧',
+      name: '四年三班・塗鴉怪小傑',
+      desk: '🗺️ 🌍 🖍️',
+      quote: '「哩洗勒靠喔？社會課無聊到爆，我愛在地圖上亂畫烏龜怎樣，閉嘴啦！」',
       avatar: { hairStyle: 'bowl', hairColor: '#22223B', shirtColor: '#80ED99', variant: 1 },
-      roastBack: '「手這麼癢不會去幫忙刷廁所喔？全班都在上課就你一個人在那邊當噪音猴子，要滾也是你先滾出這間教室！」',
-      apology: '「老師對不起！筆我已經收進鉛筆盒了，保證不再發出任何聲音…」',
-      sfxWord: '嗆到發抖！'
+      special: {
+        id: 'globespin',
+        icon: '🌍',
+        title: '巨型地球儀轉到暈',
+        desc: '免費光速環遊世界',
+        isMinigame: false,
+        reply: '「這麼不尊重地理？老師用巨型地球儀帶你一秒自轉八百圈，免費環遊世界轉到吐！」',
+        sfxWord: '光速自轉！！'
+      },
+      apology: '「嘔…老師對不起…世界還在轉…我再也不亂塗地圖跟國旗了嗚嗚…」'
     },
     {
-      id: 'brat_report',
+      id: 'campus_hide_shoe',
       type: 'brat',
-      name: '五年二班・靠爸王小宇',
-      desk: '💵 📱 🕶️',
-      quote: '「笑死，你管那麼多是吃飽太閒喔？再嘴我就叫我爸投訴教育局讓你沒頭路！」',
+      subject: '👟 下課突發',
+      shortTitle: '偷藏老師鞋子',
+      name: '五年二班・惡作劇王小宇',
+      desk: '👟 🤭 🧦',
+      quote: '「哈哈哈哈笑死！下課我把老師的鞋子偷藏去廁所了啦，光腳丫氣噗噗喔～」',
       avatar: { hairStyle: 'spiky', hairColor: '#582F0E', shirtColor: '#9B5DE5', variant: 0 },
-      roastBack: '「笑死的是你吧！沒本事只會搬爸爸出來嚇人，你爸要是知道你在學校這副德性，第一個先拆了你的皮！」',
-      apology: '「老師我錯了！剛才只是嘴硬胡說八道，請老師大人有大量…」',
-      sfxWord: '氣勢輾壓！'
+      special: {
+        id: 'shoeslap',
+        icon: '👟',
+        title: '拿他的鞋反搧耳光',
+        desc: '免費送臉頰鞋底印',
+        isMinigame: false,
+        reply: '「這麼愛玩鞋子是吧？我直接脫下你自己的臭球鞋反搧你臉上，免費印上頂級鞋底紋身！啪！」',
+        sfxWord: '鞋底正中！！啪！'
+      },
+      apology: '「老師對不起嗚嗚…鞋子我已經幫您擦得亮晶晶放回去了，臉好痛…」'
     },
     {
-      id: 'brat_bully',
+      id: 'campus_crossing_guard',
       type: 'brat',
-      name: '六年一班・走廊小霸王阿猛',
-      desk: '🥊 📏 🧨',
-      quote: '「他自己笨被我推怪誰？干你屁事喔，你管得比海邊還寬欸！」',
+      subject: '🚩 上學導護',
+      shortTitle: '不理導護老師硬闖',
+      name: '六年一班・橫衝直撞阿猛',
+      desk: '🚦 🎒 🛹',
+      quote: '「閃邊啦導護老師！紅燈又怎樣，我就是要直接衝過馬路，你憑什麼管我！」',
       avatar: { hairStyle: 'curly', hairColor: '#1A1A2E', shirtColor: '#E63946', variant: 1 },
-      roastBack: '「只敢欺負弱小算什麼好漢？有種衝著老師來啊！今天我就教你什麼叫做人要有基本良心，別當沒用的小癟三！」',
-      apology: '「老師對不起！我已經跟同學鞠躬道過歉了，以後再也不欺負人…」',
-      sfxWord: '正義教做人！'
+      special: {
+        id: 'flagpole',
+        icon: '🚩',
+        title: '導護旗桿直接打頭',
+        desc: '交通安全物理宣導',
+        isMinigame: false,
+        reply: '「敢無視導護老師硬闖紅燈？吃我一記亮黃色導護旗桿直劈天靈蓋！咚！！馬上給我立正停好！」',
+        sfxWord: '紅燈停！！咚！'
+      },
+      apology: '「導護老師真對不起！以後一定乖乖等綠燈走斑馬線，不敢再亂衝了…」'
     },
     {
-      id: 'brat_paperplane',
+      id: 'campus_corridor_pond',
       type: 'brat',
-      name: '三年四班・搗蛋王皮皮',
-      desk: '✈️ ✈️ ✂️',
-      quote: '「煩死了閉嘴啦！上課無聊到爆，我就愛在教室亂丟紙飛機怎樣！」',
+      subject: '🐸 走廊突發',
+      shortTitle: '走廊狂奔撞人',
+      name: '三年四班・暴衝王皮皮',
+      desk: '🏃 💨 🐸',
+      quote: '「借過啦笨蛋！我就愛在走廊全速狂奔怎樣，撞到同學干你屁事喔，咬我啊！」',
       avatar: { hairStyle: 'bowl', hairColor: '#3A2618', shirtColor: '#00BBF9', variant: 0 },
-      roastBack: '「書都念成這樣了還嫌上課無聊？你這輩子唯一飛得起來的就只有這張廢紙了，馬上給我撿起來抄課文十遍！」',
-      apology: '「老師對不起！紙飛機我全部撿乾淨了，我會認真上課的…」',
-      sfxWord: '狠狠打臉！'
-    },
-    {
-      id: 'brat_ugly',
-      type: 'brat',
-      name: '五年四班・毒舌屁孩妹妮妮',
-      desk: '📱 💅 🧋',
-      quote: '「吵死了老巫婆／老頭子！講什麼聽不懂啦，快點滾回去養老啦！」',
-      avatar: { hairStyle: 'bob', hairColor: '#3D2B1F', shirtColor: '#F15BB5', variant: 1 },
-      roastBack: '「聽不懂是因為你腦袋裝漿糊不是我講不好！年紀小小嘴巴臭得跟水溝一樣，老師今天就幫你好好洗洗嘴教做人！」',
-      apology: '「老師真的很抱歉！剛才口不擇言，您其實既年輕又有氣質…」',
-      sfxWord: '直接降伏！'
+      special: {
+        id: 'ecopond',
+        icon: '🐸',
+        title: '拎去踢下生態池',
+        desc: '一腳送去陪青蛙游泳',
+        isMinigame: false,
+        reply: '「跑這麼快很熱對不對？老師親自拎你到生態池旁，一腳踹下去幫你降降溫，順便跟青蛙作伴！噗通！！」',
+        sfxWord: '噗通！！落水啦！'
+      },
+      apology: '「阿嚏！老師對不起…頭上的青蛙還在叫…我以後在走廊一定用走的…」'
     }
   ];
 
-  // 通用懲治動作台詞庫
+  // 通用三招懲治台詞庫：1.丟板擦 2.搧耳光 3.用腳踹
   const PUNISH_REPLIES = {
-    chalk: [
-      '「吃我一記時速 160 公里粉筆直球！正中眉心！」',
-      '「粉筆沒長眼，但剛好就愛找你額頭降落！」',
-      '「全壘打！！十年板書練出來的狙擊臂力不是蓋的！」',
-      '「叫我滾？先請你這顆頭接好老師的追蹤粉筆！」'
-    ],
-    trashsquat: [
-      '「立刻滾去垃圾桶旁邊半蹲罰站！屁股敢抬高一公分就多蹲一節課！」',
-      '「不是很愛講垃圾話嗎？去垃圾桶旁邊跟你的同類好好相處反省！」',
-      '「教室後方垃圾桶 VIP 雅座幫你留好了，半蹲給我聞香蹲到腳發抖！」',
-      '「給我半蹲在垃圾桶旁邊好好思考人生，沒說起立不准起來！」'
+    eraser: [
+      '「板擦核彈發射！！累積一週的陳年粉筆灰全部免費請你吃飽飽！」',
+      '「不是愛講廢話？吃滿嘴粉筆灰看你還怎麼頂嘴！咳到你懷疑人生！」',
+      '「吃我一記雷神板擦！免費幫你做全臉美白敷臉服務！」'
     ],
     slapstudent: [
       '「啪！！這一巴掌是替你爸媽補上的家教課，現在清醒了沒？！」',
       '「嘴巴這麼臭，老師直接物理幫你強制關靜音！啪！！！」',
-      '「叫我滾？我先一巴掌賞你原地轉三圈，看你還敢不敢沒大沒小！」',
       '「啪！！今天教評會公休，老師親自教你什麼叫尊師重道！」'
+    ],
+    kickstudent: [
+      '「吃我一記無影飛天腳！！直接把你踹飛貼在後門佈告欄上！」',
+      '「講不聽是吧？老師這隻腳已經忍你很久了，給我飛出去反省！砰！！」',
+      '「斯巴達教育啟動！！一腳踹醒你這顆頑固的屁孩腦袋！」'
     ]
   };
 
@@ -155,6 +211,7 @@
     {
       id: 'angel_board',
       type: 'angel',
+      subject: '✨ 下課暖心',
       name: '五年三班・暖心班長小安',
       desk: '📓 ✏️ 🌼',
       quote: '「老師辛苦了！我下課幫你把黑板擦得亮晶晶，還倒完垃圾了喔！」',
@@ -163,6 +220,7 @@
     {
       id: 'angel_card',
       type: 'angel',
+      subject: '✨ 課間奇蹟',
       name: '四年二班・貼心小天使米米',
       desk: '💌 🖍️ 🧸',
       quote: '「老師，這是我畫的卡片跟喉糖，你剛剛教課好累，要記得喝水喔！」',
@@ -171,6 +229,7 @@
     {
       id: 'angel_study',
       type: 'angel',
+      subject: '✨ 數學課天使',
       name: '六年一班・學霸乖寶小宇',
       desk: '📚 💯 📐',
       quote: '「老師我筆記都抄完了，字寫得超工整，請問我可以幫你發作業本嗎？」',
@@ -179,6 +238,7 @@
     {
       id: 'angel_help',
       type: 'angel',
+      subject: '✨ 走廊天使',
       name: '三年一班・正義小太陽樂樂',
       desk: '☀️ 📓 🧃',
       quote: '「老師，剛剛有人把同學課本弄掉，我馬上幫忙撿起來還安慰他了！」',
@@ -187,6 +247,7 @@
     {
       id: 'angel_quiet',
       type: 'angel',
+      subject: '✨ 國語課天使',
       name: '五年二班・奇蹟乖寶寶小恬',
       desk: '📖 🖋️ 🍀',
       quote: '「老師你講的課超有趣！我今天聯絡簿跟功課全部提前寫完囉！」',
@@ -220,7 +281,8 @@
       name: '「我兒子最乖」美鳳阿姨',
       introSub: '踩著高跟鞋踹開教室門，墨鏡一推準備開噴！',
       koMessage: '美鳳阿姨被搧飛成天邊一顆星星，遠方傳來：「我會投訴的啦啦啦——✨」',
-      apology: '「老師真的很抱歉…是我平常太寵孩子了，以後請老師放心嚴格管教！」',
+      dragKoMessage: '美鳳阿姨綁在椅子上被拖著繞操場撞牆又被野孩子連環撞飛，徹底昏頭轉向投降！',
+      apology: '「嗚嗚老師非常對不起…臉腫到連我兒子都認不出來了，以後全權交給您嚴格管教！」',
       rounds: [
         {
           quote: '「老師你怎麼當的啊！我們家寶貝在家超乖的！一定是你不會教，他才會罵你『滾回去』啦！」',
@@ -275,10 +337,11 @@
       name: '「我認識議員」國強董仔',
       introSub: '甩著粗金項鍊大搖大擺衝進來，手機舉高揚言找記者！',
       koMessage: '國強董仔的假髮在空中轉了七圈飛出校門：「我認識議——員——啊——✨」',
-      apology: '「老師真拍謝！剛才是我太囂張，回去馬上叫兒子寫悔過書向您賠罪！」',
+      dragKoMessage: '國強董仔綁在椅子上被甩尾磨操場紅土、撞斷司令台花盆，鼻青臉腫舉白旗！',
+      apology: '「老師真拍謝嗚嗚…我再也不敢炫耀認識議員了，回去馬上叫兒子磕頭認錯！」',
       rounds: [
         {
-          quote: '「聽說你罰我兒子站？你知道我認識幾個議員嗎？我一通電話就叫記者來抄你學校！」',
+          quote: '「聽說你罰我兒子？你知道我認識幾個議員嗎？我一通電話就叫記者來抄你學校！」',
           options: [
             {
               tag: '💥 證據打臉',
@@ -318,7 +381,7 @@
             {
               tag: '⚡ 霸氣宣戰',
               crit: false,
-              text: '「道歉沒有，熱騰騰的如來神掌倒是有好幾打，免費送您！」',
+              text: '「道歉沒有，熱騰騰的如來神掌跟校園拖椅體驗倒是有好幾套，免費送您！」',
               bossReact: '「等等！有話好好說別動手啊！」'
             }
           ]
@@ -330,7 +393,8 @@
       name: '「零體罰魔人」淑芬女士',
       introSub: '抱著整疊法條跟投訴書殺到辦公室，鏡片閃著控訴寒光！',
       koMessage: '淑芬女士的投訴書散落滿天，整個人像煙火般飛向教育局方向✨',
-      apology: '「老師萬分對不起！您的管教讓我徹底醒悟了，投訴書我已經撕掉啦！」',
+      dragKoMessage: '淑芬女士坐著滑輪椅被老師拖著全校甩尾、狂撞走廊野孩子，投訴書全飛光光！',
+      apology: '「嗚嗚老師萬分對不起…剛才撞到牆我徹底開悟了，投訴書全部撕碎不再鬧事！」',
       rounds: [
         {
           quote: '「你剛剛對我孩子大聲說話！這已經構成精神霸凌！我要連署投訴你到教育局、監察院跟總統府！」',
@@ -385,11 +449,10 @@
   // ==================== 漫畫旁白／吃瓜對話框庫 ====================
   const COMIC_REACTIONS = {
     punish: [
-      { speaker: '後排吃瓜同學', text: '喔喔喔！老師球速破 160！', tone: 'yellow' },
-      { speaker: '隔壁班老師', text: '幹得好！順便幫我多丟一隻！', tone: 'pink' },
+      { speaker: '後排吃瓜同學', text: '喔喔喔！老師這招太狠了吧！', tone: 'yellow' },
+      { speaker: '隔壁班老師', text: '幹得好！順便幫我教訓一下！', tone: 'pink' },
       { speaker: '前排乖寶寶', text: '嚇死…我馬上把背挺超直！', tone: 'mint' },
       { speaker: '班上同學', text: '全班起立鼓掌 👏 活該啦！', tone: 'yellow' },
-      { speaker: '路過工友伯伯', text: '這顆直球有職業水準喔！', tone: 'mint' },
       { speaker: '值日生', text: '教評會？今天教評會公休啦！', tone: 'pink' },
       { speaker: '窗外路過老師', text: '好療癒喔…血壓瞬間降了！', tone: 'yellow' }
     ],
@@ -397,27 +460,22 @@
       { speaker: '全班屁孩', text: '可惡！我也想要免寫作業券！', tone: 'pink' },
       { speaker: '隔壁座同學', text: '老師偏心啦～我也要糖果！', tone: 'yellow' },
       { speaker: '路過實習老師', text: '好暖喔，瞬間被天使治癒 ✨', tone: 'mint' },
-      { speaker: '後排同學', text: '全班唯一的希望嗚嗚嗚！', tone: 'yellow' },
       { speaker: '隔壁班導師', text: '別人的學生總是不讓人失望…', tone: 'mint' }
     ],
     roast: [
       { speaker: '走廊偷看學生', text: '挖靠！老師直接掏證據打臉！', tone: 'yellow' },
       { speaker: '辦公室同事', text: '嗆爆她！我們全辦公室挺你！', tone: 'pink' },
-      { speaker: '吃瓜群眾', text: '恐龍家長臉整個綠掉哈哈！', tone: 'mint' },
-      { speaker: '教務處路過', text: '這邏輯核彈直接炸穿地心 💥', tone: 'yellow' },
-      { speaker: '後排同學', text: '老師口才滿分！建議去選立委！', tone: 'pink' }
+      { speaker: '教務處路過', text: '這邏輯核彈直接炸穿地心 💥', tone: 'yellow' }
     ],
     slap: [
       { speaker: '辦公室全員', text: '這巴掌替全台十萬老師出的氣！', tone: 'yellow' },
       { speaker: '走廊圍觀同學', text: '啪！！好響喔隔兩班都聽到！', tone: 'pink' },
-      { speaker: '隔壁班老師', text: '再大力一點！！千萬別停啊！', tone: 'yellow' },
-      { speaker: '路過校長', text: '呃…我什麼都沒看到（轉身溜走）', tone: 'mint' },
-      { speaker: '後排吃瓜同學', text: '假髮跟眼鏡都飛出去了啦！！', tone: 'pink' }
+      { speaker: '隔壁班老師', text: '再大力一點！！湊滿 15 下拖去逛校園！', tone: 'yellow' },
+      { speaker: '路過校長', text: '呃…我什麼都沒看到（轉身溜走）', tone: 'mint' }
     ]
   };
 
   Game.data = {
-    PERIODS,
     BRAT_EVENTS,
     PUNISH_REPLIES,
     ANGEL_EVENTS,
