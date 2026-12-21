@@ -511,22 +511,32 @@
     </svg>`;
   }
 
-  // ==================== ADULT TEACHER SHOE KICK SVG ====================
+  // ==================== FEMALE TEACHER FLAT SHOE KICK SVG ====================
   function getTeacherKickSVG() {
     return `
     <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+      <!-- Speed Impact Lines -->
       <line x1="8" y1="36" x2="54" y2="50" stroke="#FF4757" stroke-width="6" stroke-linecap="round"/>
       <line x1="4" y1="68" x2="48" y2="72" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/>
       <line x1="12" y1="102" x2="58" y2="94" stroke="#FF4757" stroke-width="5" stroke-linecap="round"/>
+      <!-- Female Teacher Skirt Hem + Slender Calf + Flat Ballet Shoe -->
       <g transform="rotate(-14 110 70)">
-        <path d="M10,36 L112,48 L106,96 L10,92 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
-        <rect x="104" y="50" width="22" height="44" rx="4" fill="#FFFDF5" stroke="#1A1A2E" stroke-width="4.5"/>
-        <path d="M120,44 C138,44 152,58 178,62 C202,66 212,76 210,92 C208,104 188,106 154,104 L118,102 Z"
-          fill="#4A2C2A" stroke="#1A1A2E" stroke-width="5" stroke-linejoin="round"/>
-        <path d="M118,96 L208,96 C206,105 186,108 154,106 L118,104 Z" fill="#1A1A2E"/>
-        <line x1="142" y1="54" x2="152" y2="66" stroke="#FFFDF5" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="154" y1="58" x2="164" y2="69" stroke="#FFFDF5" stroke-width="3.5" stroke-linecap="round"/>
-        <ellipse cx="188" cy="78" rx="11" ry="4" transform="rotate(14 188 78)" fill="#FFFFFF" opacity="0.55"/>
+        <!-- Pleated Skirt Hem -->
+        <path d="M4,22 L54,36 L48,104 L4,108 Z" fill="#2B2D42" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+        <line x1="18" y1="28" x2="18" y2="104" stroke="#4A4E69" stroke-width="3"/>
+        <line x1="34" y1="32" x2="34" y2="103" stroke="#4A4E69" stroke-width="3"/>
+        <!-- Slender Female Calf & Ankle -->
+        <path d="M52,44 Q90,46 132,58 L128,88 Q88,92 48,94 Z" fill="#FFD6B0" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+        <!-- Stylish Women's Flat Shoe (Mary Jane / Ballet Flat) -->
+        <path d="M122,86 C126,68 136,64 148,68 C164,74 176,66 188,68 C206,72 214,82 210,94 C206,104 184,106 152,104 L122,100 Z"
+          fill="#9B2226" stroke="#1A1A2E" stroke-width="4.5" stroke-linejoin="round"/>
+        <!-- Flat Thin Sole -->
+        <path d="M122,96 L210,95 C206,104 184,106 152,104 L122,100 Z" fill="#1A1A2E"/>
+        <!-- Cute Strap & Little Bow on Flat Shoe -->
+        <path d="M142,67 Q148,80 144,96" fill="none" stroke="#9B2226" stroke-width="6" stroke-linecap="round"/>
+        <path d="M142,67 Q148,80 144,96" fill="none" stroke="#1A1A2E" stroke-width="2"/>
+        <circle cx="182" cy="72" r="5" fill="#FFD93D" stroke="#1A1A2E" stroke-width="2.5"/>
+        <ellipse cx="196" cy="84" rx="8" ry="3" transform="rotate(14 196 84)" fill="#FFFFFF" opacity="0.55"/>
       </g>
     </svg>`;
   }

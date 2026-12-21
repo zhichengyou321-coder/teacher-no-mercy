@@ -589,6 +589,35 @@
     let runnerIdx = 0;
     let rafId = null;
     let stepTick = 0;
+    let drownTimer = 0;
+    let micWave = 0;
+    let pondEvents = 0;
+    let landmarkEvents = 0;
+    const mapSparks = [];
+    const mapPopups = [];
+
+    // Interactive Campus Landmarks for Map Run!
+    const runMarks = {
+      building: { x: 16, y: 16, w: w * 0.44, h: h * 0.17, cd: 0 },
+      podium: { x: w * 0.56, y: 16, w: w * 0.38, h: h * 0.14, cd: 0 },
+      pond: { cx: w * 0.86, cy: h * 0.51, rx: w * 0.12, ry: h * 0.11, cd: 0 },
+      track: { cx: w * 0.45, cy: h * 0.54, rx: w * 0.34, ry: h * 0.21, cd: 0 },
+      gate: { x: 16, y: h - 40, w: w * 0.28, h: 25, cd: 0 },
+      shop: { x: w * 0.66, y: h - 40, w: w * 0.28, h: 25, cd: 0 }
+    };
+
+    function addRunSpark(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        mapSparks.push({ x, y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, size: 3 + Math.random() * 4, color, life: 1 });
+      }
+    }
+    function addRunPop(text, x, y, color = '#FFD93D') {
+      mapPopups.push({ text, x: Math.max(68, Math.min(w - 68, x)), y: Math.max(28, Math.min(h - 28, y)), color, life: 1 });
+    }
+    function ptInBox(px, py, box) {
+      return px >= box.x - 10 && px <= box.x + box.w + 10 && py >= box.y - 10 && py <= box.y + box.h + 10;
+    }
+
     const screams = [
       '老師對不起！我錯了嗚嗚！',
       '對不起！以後一定乖乖做操！',
@@ -685,32 +714,133 @@
         drawComicText(ctx, '✍️ 用手指在地圖畫超長路線！', w / 2, h * 0.42, 17, '#FFD93D');
       }
 
+      // Podium Broadcast Wave & Pond Drown Ripples on Map Run!
+      if (micWave > 0) {
+        micWave += 3.5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 71, 87, 0.78)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(runMarks.podium.x + runMarks.podium.w / 2, runMarks.podium.y + runMarks.podium.h / 2, micWave, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        if (micWave > 92) micWave = 0;
+      }
+
       if (phase === 'run' || phase === 'done') {
         const pt = path[Math.min(Math.floor(runnerIdx), path.length - 1)];
         if (phase === 'run') {
-          // 1/3 slower speed so player enjoys watching the brat apologize while running!
-          runnerIdx += Math.max(0.26, path.length / 255);
+          // 50% slower than v4.0 (1/6 of original) + interactive campus landmark triggers!
+          const pn = runMarks.pond;
+          const inPond = Math.pow((pt.x - pn.cx) / pn.rx, 2) + Math.pow((pt.y - pn.cy) / pn.ry, 2) <= 1.1;
+          if (pn.cd > 0) pn.cd--;
+          if (inPond) {
+            drownTimer = 28;
+            if (Math.random() < 0.35) addRunSpark(pt.x, pt.y, '#90E0EF', 2);
+            if (pn.cd === 0) {
+              pondEvents++;
+              landmarkEvents++;
+              pn.cd = 90;
+              Game.audio.playSplashKick();
+              addRunSpark(pt.x, pt.y, '#4CC9F0', 14);
+              addRunPop('🐸 跑進生態池溺水啦！咕嚕咕嚕！', pt.x, pt.y - 26, '#72EFDD');
+            }
+          } else if (drownTimer > 0) {
+            drownTimer--;
+          }
+
+          // Building, Podium, Gate, Shop & Red Track Interactive Triggers!
+          if (runMarks.building.cd > 0) runMarks.building.cd--;
+          if (ptInBox(pt.x, pt.y, runMarks.building) && runMarks.building.cd === 0) {
+            landmarkEvents++; runMarks.building.cd = 100;
+            Game.audio.playCrash();
+            addRunSpark(pt.x, pt.y, '#FFE5B4', 10);
+            addRunPop('🏫 撞上教學大樓！全校笑死！', pt.x, pt.y + 24, '#FFD93D');
+          }
+
+          if (runMarks.podium.cd > 0) runMarks.podium.cd--;
+          if (ptInBox(pt.x, pt.y, runMarks.podium) && runMarks.podium.cd === 0) {
+            landmarkEvents++; runMarks.podium.cd = 100;
+            micWave = 8;
+            Game.audio.playRecorderBonk();
+            addRunSpark(pt.x, pt.y, '#FFD93D', 10);
+            addRunPop('🎤 司令台全校廣播：老師我錯了！', pt.x, pt.y + 24, '#FFD93D');
+          }
+
+          if (runMarks.gate.cd > 0) runMarks.gate.cd--;
+          if (ptInBox(pt.x, pt.y, runMarks.gate) && runMarks.gate.cd === 0) {
+            landmarkEvents++; runMarks.gate.cd = 100;
+            Game.audio.playBucket();
+            addRunSpark(pt.x, pt.y, '#ADB5BD', 10);
+            addRunPop('🚪 想逃出校門？警衛攔下來繼續跑！', pt.x + 28, pt.y - 22, '#FFFFFF');
+          }
+
+          if (runMarks.shop.cd > 0) runMarks.shop.cd--;
+          if (ptInBox(pt.x, pt.y, runMarks.shop) && runMarks.shop.cd === 0) {
+            landmarkEvents++; runMarks.shop.cd = 100;
+            Game.audio.playClick();
+            addRunSpark(pt.x, pt.y, '#FF5D8F', 10);
+            addRunPop('🏪 禁止偷買飲料！專心罰跑！', pt.x - 10, pt.y - 22, '#FFAFCC');
+          }
+
+          if (runMarks.track.cd > 0) runMarks.track.cd--;
+          const tk = runMarks.track;
+          const onTrack = Math.pow((pt.x - tk.cx) / tk.rx, 2) + Math.pow((pt.y - tk.cy) / tk.ry, 2) <= 1;
+          if (onTrack) {
+            if (Math.random() < 0.28) addRunSpark(pt.x, pt.y, '#E07A5F', 1);
+            if (runMarks.track.cd === 0) {
+              landmarkEvents++; runMarks.track.cd = 120;
+              addRunPop('🏟️ 紅土操場狂奔吃紅土！', pt.x, pt.y - 24, '#FF9F1C');
+            }
+          }
+
+          const baseStep = Math.max(0.13, path.length / 510);
+          runnerIdx += inPond ? baseStep * 0.65 : baseStep;
           stepTick++;
-          if (stepTick % 20 === 0) Game.audio.playClick();
-          if (stepTick % 45 === 0) scream = screams[Math.floor(stepTick / 45) % screams.length];
+          if (stepTick % 26 === 0) Game.audio.playClick();
+          if (stepTick % 55 === 0) scream = screams[Math.floor(stepTick / 55) % screams.length];
           if (runnerIdx >= path.length - 1) {
             phase = 'done';
             Game.audio.playCrash();
             const meters = Math.max(400, Math.round(totalPx * 1.5));
-            ui.stat.textContent = `跑完 ${meters} 公尺！`;
+            ui.stat.textContent = `跑完 ${meters} 公尺！觸發 ${landmarkEvents} 事件`;
+            const extraMsg = pondEvents > 0 ? `、掉進生態池溺水 ${pondEvents} 次` : landmarkEvents > 0 ? `、途經 ${landmarkEvents} 個校園設施` : '';
             setTimeout(() => {
               closeMinigame();
-              onComplete({ summary: `照老師手畫路線全校狂奔 ${meters} 公尺累到趴地吐舌頭！` });
+              onComplete({ summary: `照老師手畫路線慢跑哀嚎 ${meters} 公尺${extraMsg}，最後累到趴地吐舌頭！` });
             }, 720);
           }
         }
-        drawMiniBrat(ctx, pt.x, pt.y + (phase === 'done' ? 0 : Math.sin(stepTick * 0.7) * 4), ev, {
+
+        if (drownTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 18 + (28 - drownTimer) * 0.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawMiniBrat(ctx, pt.x, pt.y + (phase === 'done' ? 0 : Math.sin(stepTick * 0.45) * 4), ev, {
           scale: 0.45,
           rot: phase === 'done' ? Math.PI / 2 : 0,
-          mood: phase === 'done' ? 'hurt' : 'panic'
+          mood: phase === 'done' || drownTimer > 0 ? 'hurt' : 'panic'
         });
-        drawComicText(ctx, phase === 'done' ? '趴地吐舌頭…😵' : scream, Math.max(75, Math.min(w - 75, pt.x)), Math.max(26, pt.y - 28), 13, '#FFFFFF');
+        const activeSay = phase === 'done' ? '趴地吐舌頭…😵' : drownTimer > 0 ? '咕嚕咕嚕溺水對不起！🫧' : scream;
+        drawComicText(ctx, activeSay, Math.max(78, Math.min(w - 78, pt.x)), Math.max(26, pt.y - 28), 12.5, drownTimer > 0 ? '#72EFDD' : '#FFFFFF');
       }
+
+      mapSparks.forEach((s, idx) => {
+        s.x += s.vx; s.y += s.vy; s.life -= 0.045;
+        if (s.life <= 0) { mapSparks.splice(idx, 1); return; }
+        ctx.globalAlpha = s.life; ctx.fillStyle = s.color; ctx.fillRect(s.x, s.y, s.size, s.size); ctx.globalAlpha = 1;
+      });
+      mapPopups.forEach((p, idx) => {
+        p.y -= 0.7; p.life -= 0.018;
+        if (p.life <= 0) { mapPopups.splice(idx, 1); return; }
+        ctx.globalAlpha = Math.min(1, p.life * 1.4); drawComicText(ctx, p.text, p.x, p.y, 15, p.color); ctx.globalAlpha = 1;
+      });
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1494,7 +1624,9 @@
             bratSpeed = 4.2 + hits * 1.1;
           }
         } else {
-          bratX += bratSpeed;
+          // Speed drops to HALF (50%) when the brat enters the crossing-guard intercept zone!
+          const inInterceptZone = bratX >= zoneLeft && bratX <= zoneRight;
+          bratX += inInterceptZone ? bratSpeed * 0.5 : bratSpeed;
           if (bratX > w + 36) bratX = -30;
         }
       }
@@ -1600,45 +1732,53 @@
       ctx.font = '24px sans-serif';
       ctx.fillText('🐸', w * 0.78, waterY + 28);
 
-      // Detailed Adult Teacher Leg Wearing Slacks + Polished Leather Shoe!
+      // Detailed Female Teacher Leg Wearing Skirt Hem + Chic Flat Shoe (女生的腳穿平底鞋)!
       ctx.save();
       const hipX = w * 0.04;
       const hipY = h * 0.50;
       const kickRot = phase === 'gauge' ? 0.52 - gauge * 0.32 : -0.58;
       ctx.translate(hipX, hipY);
       ctx.rotate(kickRot);
-      // Dark Adult Trousers / Slacks Leg
+      // Pleated Skirt Hem
       ctx.fillStyle = '#2B2D42';
       ctx.strokeStyle = '#1A1A2E';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.roundRect(-10, -14, 62, 32, 8);
+      ctx.moveTo(-14, -18); ctx.lineTo(18, -14); ctx.lineTo(16, 22); ctx.lineTo(-14, 24); ctx.closePath();
       ctx.fill(); ctx.stroke();
-      // White Sock Peek
-      ctx.fillStyle = '#FFFDF5';
-      ctx.fillRect(48, -11, 14, 26);
-      ctx.strokeRect(48, -11, 14, 26);
-      // Polished Adult Leather Dress Shoe with Laces & Sole!
-      ctx.fillStyle = '#4A2C2A';
+      // Slender Female Calf & Ankle
+      ctx.fillStyle = '#FFD6B0';
       ctx.beginPath();
-      ctx.moveTo(58, -14);
-      ctx.lineTo(80, -12);
-      ctx.quadraticCurveTo(104, -4, 108, 12);
-      ctx.quadraticCurveTo(106, 22, 80, 21);
-      ctx.lineTo(58, 20);
+      ctx.moveTo(16, -12);
+      ctx.quadraticCurveTo(44, -11, 66, -4);
+      ctx.lineTo(64, 14);
+      ctx.quadraticCurveTo(42, 16, 14, 18);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
-      // Dark Shoe Sole & White Laces & Gloss Highlight
-      ctx.fillStyle = '#1A1A2E';
-      ctx.fillRect(58, 15, 48, 6);
-      ctx.strokeStyle = '#FFFDF5';
-      ctx.lineWidth = 2.5;
+      // Stylish Women's Flat Ballet / Mary Jane Shoe (Wine-Red Flat Shoe with Bow!)
+      ctx.fillStyle = '#9B2226';
       ctx.beginPath();
-      ctx.moveTo(72, -10); ctx.lineTo(78, -2);
-      ctx.moveTo(80, -8); ctx.lineTo(86, 0);
-      ctx.stroke();
+      ctx.moveTo(58, 12);
+      ctx.quadraticCurveTo(64, -2, 74, 2);
+      ctx.quadraticCurveTo(84, 6, 94, 4);
+      ctx.quadraticCurveTo(108, 6, 108, 16);
+      ctx.quadraticCurveTo(104, 22, 80, 21);
+      ctx.lineTo(58, 19);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Flat Thin Black Sole
+      ctx.fillStyle = '#1A1A2E';
+      ctx.fillRect(58, 17, 49, 4);
+      // Mary Jane Strap & Gold Bow Accent
+      ctx.strokeStyle = '#9B2226';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(70, 2); ctx.lineTo(72, 17); ctx.stroke();
+      ctx.fillStyle = '#FFD93D';
+      ctx.strokeStyle = '#1A1A2E';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(92, 6, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      ctx.beginPath(); ctx.ellipse(94, 4, 7, 3, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(100, 12, 5, 2, 0.25, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
       // Speed Arc when Adult Shoe Kicks!
